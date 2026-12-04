@@ -1,127 +1,121 @@
-<!-- Traditional Handmade Bag Product Card -->
-<div class="product-card">
-  <div class="product-image">
-    <div class="image-placeholder">
-      👜
-      <p>Traditional Handmade Bag</p>
-      <small>  </small>
+<!DOCTYPE html>
+<html lang="hi">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Sparm Pro - 60 Tablets</title>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      background-color: #f4f6f9;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      min-height: 100vh;
+      margin: 0;
+      padding: 16px;
+    }
+
+    .product-card {
+      position: relative;
+      background: #ffffff;
+      border-radius: 14px;
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.1);
+      max-width: 340px;
+      width: 100%;
+      padding: 16px;
+      text-align: center;
+      overflow: hidden;
+    }
+
+    .discount-badge {
+      position: absolute;
+      top: 12px;
+      left: 12px;
+      background-color: #d90429;
+      color: #ffffff;
+      font-size: 13px;
+      font-weight: bold;
+      padding: 6px 10px;
+      border-radius: 20px;
+    }
+
+    .product-card img {
+      width: 100%;
+      aspect-ratio: 1 / 1;
+      object-fit: cover;
+      border-radius: 10px;
+      margin-bottom: 12px;
+    }
+
+    .product-title {
+      font-size: 20px;
+      font-weight: bold;
+      color: #111827;
+      margin: 6px 0;
+    }
+
+    .product-subtitle {
+      font-size: 14px;
+      color: #4b5563;
+      margin: 0 0 12px;
+    }
+
+    .price-box {
+      margin-bottom: 16px;
+    }
+
+    .mrp {
+      font-size: 15px;
+      color: #6b7280;
+      text-decoration: line-through;
+      margin-right: 8px;
+    }
+
+    .sale-price {
+      font-size: 22px;
+      font-weight: bold;
+      color: #15803d;
+    }
+
+    .whatsapp-btn {
+      display: inline-block;
+      width: 100%;
+      box-sizing: border-box;
+      background-color: #25d366;
+      color: #ffffff;
+      text-decoration: none;
+      font-size: 16px;
+      font-weight: bold;
+      padding: 12px;
+      border-radius: 8px;
+    }
+
+    .whatsapp-btn:hover {
+      background-color: #1ebe5d;
+    }
+  </style>
+</head>
+<body>
+
+  <div class="product-card">
+    <span class="discount-badge">50% OFF</span>
+    <img src="Sparm Pro Vitality Discount Ad.png" alt="Sparm Pro 60 Tablets">
+    <h2 class="product-title">Sparm Pro (60 Tablets)</h2>
+    <p class="product-subtitle">Strength • Vitality • Wellness</p>
+
+    <div class="price-box">
+      <span class="mrp">₹1,799</span>
+      <span class="sale-price">₹899</span>
     </div>
+
+    <a class="whatsapp-btn"
+       href="https://wa.me/919876543210?text=Namaste%2C%20mujhe%20Sparm%20Pro%20(60%20Tablets)%20₹899%20mein%20order%20karna%20hai."
+       target="_blank"
+       rel="noopener noreferrer">
+      Order on WhatsApp
+    </a>
   </div>
 
-  <div class="product-details">
-    <span class="stock">● स्टॉक उपलब्ध है</span>
-
-    <h2>Traditional Handmade Bag</h2>
-
-    <p class="price">
-      ₹349
-      <span class="mrp">₹589</span>
-      <span class="discount">41% OFF</span>
-    </p>
-
-    <p class="description">
-      Traditional handmade bag. सुंदर डिजाइन और
-      रोजमर्रा के इस्तेमाल के लिए उपयुक्त।
-    </p>
-
-    <button class="buy-button" onclick="buyProduct()">
-      Buy Now
-    </button>
-  </div>
-</div>
-
-<style>
-.product-card {
-  max-width: 360px;
-  margin: 20px auto;
-  border: 1px solid #e5e5e5;
-  border-radius: 14px;
-  overflow: hidden;
-  font-family: Arial, sans-serif;
-  background: #fff;
-  color: #222;
-  box-shadow: 0 4px 14px #00000010;
-}
-
-.product-image {
-  background: #f7f4ef;
-  min-height: 230px;
-  display: flex;
-  justify-content: center;
-  align-items: center;
-}
-
-.image-placeholder {
-  text-align: center;
-  padding: 20px;
-  color: #76543a;
-}
-
-.image-placeholder > :first-child {
-  font-size: 64px;
-}
-
-.product-details {
-  padding: 18px;
-}
-
-.stock {
-  color: #168044;
-  font-size: 13px;
-}
-
-.product-details h2 {
-  font-size: 21px;
-  margin: 12px 0;
-}
-
-.price {
-  font-size: 25px;
-  font-weight: bold;
-  color: #18794e;
-}
-
-.mrp {
-  font-size: 15px;
-  color: #777;
-  text-decoration: line-through;
-  font-weight: normal;
-}
-
-.discount {
-  font-size: 12px;
-  color: #b42318;
-}
-
-.description {
-  font-size: 14px;
-  line-height: 1.6;
-  color: #555;
-}
-
-.buy-button {
-  width: 100%;
-  padding: 13px;
-  border: 0;
-  border-radius: 8px;
-  background: #16794b;
-  color: white;
-  font-size: 16px;
-  cursor: pointer;
-}
-
-.buy-button:hover {
-  background: #105f39;
-}
-</style>
-
-<script>
-function buyProduct() {
-  alert(
-    "Traditional Handmade Bag\n" +
-    "Price: ₹349\n\n" +
-    "Payment gateway connect karne ke baad " +
-    "yahan checkout shuru hoga."
-  );
-}
-</script>
+</body>
+</html>
