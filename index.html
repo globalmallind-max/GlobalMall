@@ -47,7 +47,7 @@ h2{font-size:1.4rem;font-weight:500;margin:26px 0 12px}
 .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:14px}
 .card{background:var(--card);border:1px solid var(--line);border-radius:10px;overflow:hidden;display:flex;flex-direction:column}
 .pic{aspect-ratio:1;display:flex;align-items:center;justify-content:center;font-size:4rem}
-.pic img{width:100%;height:100%;object-fit:cover}
+.pic img{width:100%;height:100%;object-fit:contain;background:#fff;padding:4px}
 .cb{padding:10px 12px 12px;display:flex;flex-direction:column;gap:4px;flex:1}
 .nm{font-size:.92rem;color:var(--muted)}
 .pr{font-size:1.15rem;font-weight:700}
@@ -239,7 +239,7 @@ async function loadLiveCatalog(){
  try{const result=await checkoutClient.from('products').select('id,name,brand,price,mrp,stock,image_url,categories(name)').eq('published',true).eq('review_status','approved').order('created_at',{ascending:false}).limit(100);
  if(result.error)throw result.error;
  const real=(result.data||[]).map(function(p){let img='';try{const u=new URL(p.image_url);if(u.protocol==='https:')img=u.href}catch(_){};return {id:String(p.id),name:p.name,brand:p.brand,cat:mapCategory(p.categories?.name),price:Number(p.price),mrp:p.mrp===null?null:Number(p.mrp),stock:Number(p.stock),img:img,emoji:'🛍️',bg:'#f2ecfa',rating:0,reviews:0,demo:false}});
- PRODUCTS=real.concat(DEMO_PRODUCTS);
+ real.sort(function(a,b){return Number(b.stock>0)-Number(a.stock>0)});PRODUCTS=real.concat(DEMO_PRODUCTS);
  let changed=false;for(const p of real){if(!CATEGORY_ITEMS.some(function(c){return c.value===p.cat})){CATEGORY_ITEMS.push({value:p.cat,label:p.cat,art:p.cat==='Fashion'?'women':'all'});changed=true;}}
  if(changed){$("category-strip").replaceChildren();catUI();}
  for(const k of Object.keys(cart)){const p=PRODUCTS.find(function(x){return String(x.id)===k});if(!p)delete cart[k];else if(!p.demo){cart[k]=Math.min(cart[k],p.stock,99);if(!cart[k])delete cart[k];}}
