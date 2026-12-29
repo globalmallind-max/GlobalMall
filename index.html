@@ -55,7 +55,7 @@ h2{font-size:1.4rem;font-weight:500;margin:26px 0 12px}
 .pr em{font-style:normal;font-weight:600;font-size:.85rem;color:var(--green)}
 .rt{display:flex;align-items:center;gap:6px;font-size:.8rem;color:var(--muted);margin-bottom:6px}
 .rt b{background:var(--green);color:#fff;border-radius:999px;padding:1px 8px}
-.product-actions{display:grid;gap:7px;margin-top:auto;padding-top:6px}.add,.buy{border:1.5px solid var(--brand);border-radius:8px;padding:8px 6px;font-weight:700;cursor:pointer;min-height:40px;width:100%}.add{background:none;color:var(--brand)}.buy{background:var(--brand);color:var(--onbrand)}.buy:hover{filter:brightness(1.08)}.back-cart{border:1px solid var(--line);border-radius:8px;background:var(--card);color:var(--brand);padding:9px;width:100%;font-weight:650;margin-top:8px;cursor:pointer}[hidden]{display:none!important}
+.product-actions{display:grid;gap:7px;margin-top:auto;padding-top:6px}.add,.buy{border:1.5px solid var(--brand);border-radius:8px;padding:8px 6px;font-weight:700;cursor:pointer;min-height:40px;width:100%}.add{background:none;color:var(--brand)}.buy{background:var(--brand);color:var(--onbrand)}.buy:hover{filter:brightness(1.08)}.add:disabled,.buy:disabled{opacity:.45;cursor:not-allowed}.back-cart{border:1px solid var(--line);border-radius:8px;background:var(--card);color:var(--brand);padding:9px;width:100%;font-weight:650;margin-top:8px;cursor:pointer}[hidden]{display:none!important}
 .add:focus-visible,.buy:focus-visible,.back-cart:focus-visible,.go:focus-visible,.cartbtn:focus-visible,.tile:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
 .empty{grid-column:1/-1;color:var(--muted);padding:30px 0}
 #cart{position:fixed;inset:0 0 0 auto;width:min(380px,100%);background:var(--card);border-left:1px solid var(--line);padding:calc(16px + env(safe-area-inset-top,0px)) 16px calc(16px + env(safe-area-inset-bottom,0px));transform:translateX(100%);transition:transform .25s;display:flex;flex-direction:column;z-index:6}
@@ -108,7 +108,7 @@ h2{font-size:1.4rem;font-weight:500;margin:26px 0 12px}
 <body>
 <div class="top">
  <div class="bar"><div class="logo">GlobalMall</div><input class="search" id="q" type="search" placeholder="Search products" aria-label="Search"><button class="cartbtn" id="open">Cart (<span id="count">0</span>)</button></div>
- <div class="account-nav" aria-label="Account navigation"><a href="account.html">Login / My Account</a><a href="account.html?mode=signup">Sign up</a><a href="account.html?mode=seller">Become a Seller</a></div>
+ <div class="account-nav" aria-label="Account navigation"><a href="account.html">Login / My Account</a><a href="account.html?mode=signup">Sign up</a><a href="account.html?mode=seller">Become a Seller</a><a href="seller.html">Seller Dashboard</a></div>
  
 </div>
 <div class="wrap">
@@ -177,12 +177,13 @@ var CATEGORY_ITEMS=[
  {value:"Home & Kitchen",label:"Home & Kitchen",art:"home"},
  {value:"Health & Wellness",label:"Health & Wellness",art:"health"}
 ];
+var DEMO_PRODUCTS=PRODUCTS.slice();DEMO_PRODUCTS.forEach(function(p){p.demo=true});
 var st={cat:"All",sort:"rel",q:""},cart={};
-try{var stored=JSON.parse(sessionStorage.getItem("globalmall-cart-preview-v1")||"{}");PRODUCTS.forEach(function(p){var q=Number(stored[p.id]);if(Number.isInteger(q)&&q>0)cart[p.id]=Math.min(q,99)})}catch(_){}
+try{var stored=JSON.parse(sessionStorage.getItem("globalmall-cart-preview-v1")||"{}");Object.keys(stored||{}).forEach(function(id){var q=Number(stored[id]);if((/^[1-8]$/.test(id)||/^[0-9a-f-]{36}$/i.test(id))&&Number.isInteger(q)&&q>0)cart[id]=Math.min(q,99)})}catch(_){}
 var checkoutClient=null,verifiedCustomer=false,cartCount=0,checkingCheckout=false,buyNowId=null;
-try{var pendingBuy=sessionStorage.getItem('globalmall-buy-now-v1');if(PRODUCTS.some(function(p){return String(p.id)===pendingBuy})){buyNowId=pendingBuy}}catch(_){}
+try{var pendingBuy=sessionStorage.getItem('globalmall-buy-now-v1');if(pendingBuy&&(/^[1-8]$/.test(pendingBuy)||/^[0-9a-f-]{36}$/i.test(pendingBuy))){buyNowId=pendingBuy}}catch(_){}
 function setBuyNow(id){buyNowId=id===null?null:String(id);try{if(buyNowId)sessionStorage.setItem('globalmall-buy-now-v1',buyNowId);else sessionStorage.removeItem('globalmall-buy-now-v1')}catch(_){}}
-function checkoutQuantity(p){return buyNowId?(String(p.id)===buyNowId?1:0):(cart[p.id]||0)}
+function checkoutQuantity(p){var q=buyNowId?(String(p.id)===buyNowId?1:0):(cart[p.id]||0);return p.demo?q:Math.min(q,p.stock||0)}
 function $(i){return document.getElementById(i)}
 function inr(n){return "Rs. "+n}
 function esc(s){return String(s).replace(/[&<>"]/g,function(c){return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]})}
@@ -196,21 +197,21 @@ function catUI(){
 $("cat-prev").onclick=function(){$("category-strip").scrollBy({left:-Math.max(260,$("category-strip").clientWidth*.65),behavior:"smooth"})};
 $("cat-next").onclick=function(){$("category-strip").scrollBy({left:Math.max(260,$("category-strip").clientWidth*.65),behavior:"smooth"})};
 function list(){
- var a=PRODUCTS.filter(function(p){return (st.cat==="All"||p.cat===st.cat)&&p.name.toLowerCase().indexOf(st.q.toLowerCase())>-1});
+ var a=PRODUCTS.filter(function(p){return (st.cat==="All"||p.cat===st.cat)&&(p.name+" "+(p.brand||"")).toLowerCase().indexOf(st.q.toLowerCase())>-1});
  if(st.sort==="low")a.sort(function(x,y){return x.price-y.price});
  if(st.sort==="high")a.sort(function(x,y){return y.price-x.price});
  if(st.sort==="rating")a.sort(function(x,y){return y.rating-x.rating});
  $("shop").textContent=st.cat==="All"?"Products For You":st.cat;
  $("num").textContent=a.length+(a.length===1?" product":" products");
  $("grid").innerHTML=a.length?a.map(function(p){
-  var off=Math.round((1-p.price/p.mrp)*100);
-  var pic=p.img?'<img src="'+esc(p.img)+'" alt="'+esc(p.name)+'">':p.emoji;
-  return '<div class="card"><div class="pic" style="background:'+p.bg+'">'+pic+'</div><div class="cb"><div class="nm">'+esc(p.name)+'</div><div class="pr">'+inr(p.price)+'<s>'+inr(p.mrp)+'</s><em>'+off+'% off</em></div><div class="rt"><b>'+p.rating+' &#9733;</b>'+p.reviews+' Reviews</div><div class="product-actions"><button type="button" class="add" data-add="'+p.id+'">Add to Cart</button><button type="button" class="buy" data-buy="'+p.id+'">Buy Now</button></div></div></div>';
+  var hasMrp=Number.isFinite(p.mrp)&&p.mrp>p.price,off=hasMrp?Math.round((1-p.price/p.mrp)*100):0;
+  var pic=p.img?'<img loading="lazy" referrerpolicy="no-referrer" src="'+esc(p.img)+'" alt="'+esc(p.name)+'">':p.emoji;
+  var available=p.demo||p.stock>0,disabled=available?'':' disabled';return '<div class="card"><div class="pic" style="background:'+p.bg+'">'+pic+'</div><div class="cb"><div class="nm">'+esc(p.name)+'</div><div class="pr">'+inr(p.price)+(hasMrp?'<s>'+inr(p.mrp)+'</s><em>'+off+'% off</em>':'')+'</div><div class="rt">'+(p.demo?'Demo product · sample price':esc(p.brand||'Unbranded')+' · '+(available?'In stock':'Out of stock'))+'</div><div class="product-actions"><button type="button" class="add" data-add="'+esc(p.id)+'"'+disabled+'>Add to Cart</button><button type="button" class="buy" data-buy="'+esc(p.id)+'"'+disabled+'>Buy Now</button></div></div></div>';
  }).join(""):(st.q?'<div class="category-empty"><strong>No matching products</strong>Try another search term or explore all products.<button type="button" data-cat="All">For You</button></div>':'<div class="category-empty"><strong>No products listed in this category yet</strong>Explore other GlobalMall collections.<button type="button" data-cat="All">Browse all products</button></div>');
 }
 function setCart(){
  var n=0,t=0,h="";
- PRODUCTS.forEach(function(p){n+=cart[p.id]||0;var q=checkoutQuantity(p);if(!q)return;t+=q*p.price;
+ PRODUCTS.forEach(function(p){n+=p.demo?(cart[p.id]||0):Math.min(cart[p.id]||0,p.stock||0);var q=checkoutQuantity(p);if(!q)return;t+=q*p.price;
   h+='<div class="row"><span>'+esc(p.name)+'</span><span>'+(buyNowId?"Quantity: 1":'<button data-m="'+p.id+'" aria-label="Decrease">-</button> '+q+' <button data-p="'+p.id+'" aria-label="Increase">+</button>')+'</span></div>'});
  $("cart-title").textContent=buyNowId?"Buy Now · Demo checkout":"Your cart";$("back-cart").hidden=!buyNowId;
  $("items").innerHTML=h||'<p class="nm">Cart khali hai.</p>';
@@ -229,13 +230,29 @@ async function verifyCustomer(){
 async function refreshCheckout(){
  verifiedCustomer=await verifyCustomer();renderCheckout();
 }
+function mapCategory(name){
+ const m={"Bags & Accessories":"Bags & Luggage","Beauty":"Beauty & Personal Care"};return (Object.hasOwn(m,name)?m[name]:name)||"Other";
+}
+async function loadLiveCatalog(){
+ if(!checkoutClient)return;
+ try{const result=await checkoutClient.from('products').select('id,name,brand,price,mrp,stock,image_url,categories(name)').eq('published',true).eq('review_status','approved').order('created_at',{ascending:false}).limit(100);
+ if(result.error)throw result.error;
+ const real=(result.data||[]).map(function(p){let img='';try{const u=new URL(p.image_url);if(u.protocol==='https:')img=u.href}catch(_){};return {id:String(p.id),name:p.name,brand:p.brand,cat:mapCategory(p.categories?.name),price:Number(p.price),mrp:p.mrp===null?null:Number(p.mrp),stock:Number(p.stock),img:img,emoji:'🛍️',bg:'#f2ecfa',rating:0,reviews:0,demo:false}});
+ PRODUCTS=real.concat(DEMO_PRODUCTS);
+ let changed=false;for(const p of real){if(!CATEGORY_ITEMS.some(function(c){return c.value===p.cat})){CATEGORY_ITEMS.push({value:p.cat,label:p.cat,art:p.cat==='Fashion'?'women':'all'});changed=true;}}
+ if(changed){$("category-strip").replaceChildren();catUI();}
+ for(const k of Object.keys(cart)){const p=PRODUCTS.find(function(x){return String(x.id)===k});if(!p)delete cart[k];else if(!p.demo){cart[k]=Math.min(cart[k],p.stock,99);if(!cart[k])delete cart[k];}}
+ if(buyNowId&&!PRODUCTS.some(function(p){return String(p.id)===buyNowId&&(p.demo||p.stock>0)}))setBuyNow(null);
+ list();setCart();if(buyNowId)$("cart").classList.add("open");
+ }catch(e){console.warn('Catalog unavailable; showing demo items');}
+}
 function setupCheckout(){
  if(location.hostname.endsWith(".github.io")||!window.supabase?.createClient)return;
- try{checkoutClient=window.supabase.createClient("https://mohpjqqmxucgnnvsvwdp.supabase.co","sb_publishable_LyPkh5UgQaMeAyy9t2zUwQ_66ZHga48",{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:false,storageKey:"globalmall-auth-v1"}});checkoutClient.auth.onAuthStateChange(function(){setTimeout(refreshCheckout,0)});refreshCheckout()}catch(_){}
+ try{checkoutClient=window.supabase.createClient("https://mohpjqqmxucgnnvsvwdp.supabase.co","sb_publishable_LyPkh5UgQaMeAyy9t2zUwQ_66ZHga48",{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:false,storageKey:"globalmall-auth-v1"}});checkoutClient.auth.onAuthStateChange(function(){setTimeout(refreshCheckout,0)});refreshCheckout();loadLiveCatalog()}catch(_){}
 }
 $("checkout").onclick=async function(){
  if((!buyNowId&&!cartCount)||checkingCheckout)return;
- var selectionMode=buyNowId,selection=PRODUCTS.map(function(p){return {p:p,q:checkoutQuantity(p)}}).filter(function(x){return x.q>0});
+ var selectionMode=buyNowId,selection=PRODUCTS.map(function(p){return {p:p,q:checkoutQuantity(p)}}).filter(function(x){return x.q>0});if(!selection.length)return;
  checkingCheckout=true;renderCheckout();
  verifiedCustomer=await verifyCustomer();checkingCheckout=false;renderCheckout();
  if(selectionMode!==buyNowId||selection.some(function(x){return checkoutQuantity(x.p)!==x.q})||PRODUCTS.some(function(p){return checkoutQuantity(p)>0&&!selection.some(function(x){return x.p.id===p.id})}))return;
@@ -247,10 +264,10 @@ document.addEventListener("click",function(e){
  var t=e.target.closest("[data-cat],[data-sort],[data-add],[data-buy],[data-m],[data-p]");if(!t)return;
  if(t.dataset.cat){st.cat=t.dataset.cat;if(t.dataset.cat==="All"&&!t.classList.contains("category-card")){st.q="";$("q").value=""}catUI();list()}
  if(t.dataset.sort){st.cat="All";st.sort=t.dataset.sort;$("sort").value=st.sort;catUI();list();$("shop").scrollIntoView()}
- if(t.dataset.buy){setBuyNow(t.dataset.buy);setCart();$("cart").classList.add("open")}
- if(t.dataset.add){setBuyNow(null);cart[t.dataset.add]=Math.min((cart[t.dataset.add]||0)+1,99);setCart();$("cart").classList.add("open")}
+ if(t.dataset.buy){var p=PRODUCTS.find(function(p){return String(p.id)===t.dataset.buy});if(p&&(p.demo||p.stock>0)){setBuyNow(t.dataset.buy);setCart();$("cart").classList.add("open")}}
+ if(t.dataset.add){var p=PRODUCTS.find(function(p){return String(p.id)===t.dataset.add});if(p&&(p.demo||p.stock>0)){setBuyNow(null);cart[t.dataset.add]=Math.min((cart[t.dataset.add]||0)+1,p.demo?99:Math.min(99,p.stock));setCart();$("cart").classList.add("open")}}
  if(t.dataset.m){var k=t.dataset.m;cart[k]--;if(cart[k]<=0)delete cart[k];setCart()}
- if(t.dataset.p){cart[t.dataset.p]=Math.min((cart[t.dataset.p]||0)+1,99);setCart()}
+ if(t.dataset.p){var p=PRODUCTS.find(function(p){return String(p.id)===t.dataset.p});if(p){cart[t.dataset.p]=Math.min((cart[t.dataset.p]||0)+1,p.demo?99:Math.min(99,p.stock));setCart()}}
 });
 $("q").oninput=function(){st.q=this.value;list()};
 $("sort").onchange=function(){st.sort=this.value;list()};
