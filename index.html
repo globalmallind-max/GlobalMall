@@ -87,13 +87,29 @@ h2{font-size:1.4rem;font-weight:500;margin:26px 0 12px}
 .dots{z-index:2;bottom:14px;gap:7px}.dots button{width:9px;height:9px}.dots button.on{width:26px}
 @media(max-width:650px){.slider{border-radius:15px}.slide{grid-template-columns:minmax(0,1.35fr) minmax(0,.65fr);gap:4px;min-height:235px;padding:25px 33px 40px}.slide h2{font-size:clamp(1.58rem,6.2vw,2.3rem)}.slide .eyebrow{font-size:.61rem;letter-spacing:.08em;margin-bottom:9px;padding:5px 7px}.slide p{font-size:.85rem;margin:9px 0 14px}.slide-cta{font-size:.79rem;padding:8px 10px;gap:8px;min-height:40px}.slide-art svg{width:117%;max-width:150px}.arr{width:26px;height:32px;font-size:1.3rem;border-radius:8px}.prev{left:3px}.next{right:3px}.dots{bottom:10px}}
 @media(max-width:350px){.slide{grid-template-columns:1fr;padding-left:35px;padding-right:35px;min-height:235px}.slide-art{display:none}}
+
+/* Product category shelf: compact visual cards, touch scrolling and keyboard access. */
+.category-section{margin-top:22px;background:var(--card);border:1px solid var(--line);border-radius:18px;padding:16px 12px 12px;box-shadow:0 5px 18px rgba(35,20,74,.05)}
+.category-head{display:flex;align-items:center;justify-content:space-between;padding:0 6px 9px;gap:10px}.category-head h2{margin:0;font-size:1.27rem;line-height:1.25;font-weight:800;letter-spacing:-.025em}.category-head .hint{font-size:.78rem;color:var(--muted);margin:2px 0 0}.category-controls{display:flex;gap:6px}.category-controls button{background:var(--card);border:1px solid var(--line);color:var(--brand);font-size:1.3rem;line-height:1;width:33px;height:33px;border-radius:50%;cursor:pointer;display:grid;place-items:center}.category-controls button:hover{background:var(--bg)}.category-controls button:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+.category-strip{display:flex;gap:12px;overflow-x:auto;overflow-y:hidden;scroll-snap-type:x proximity;scroll-padding:5px;-webkit-overflow-scrolling:touch;padding:4px 6px 14px;scrollbar-width:thin;scrollbar-color:#c9b9ec transparent}
+.category-card{flex:0 0 122px;width:122px;min-height:148px;position:relative;padding:0 6px 7px;border:0;background:transparent;text-align:center;cursor:pointer;color:var(--ink);display:flex;flex-direction:column;align-items:center;justify-content:flex-start;scroll-snap-align:start;isolation:isolate;border-radius:14px}
+.category-card::before{content:"";position:absolute;z-index:-1;inset:38px 0 1px;border:1px solid #e1d9eb;border-radius:15px;background:linear-gradient(180deg,#faf8fc,#e9e4f2);transition:box-shadow .16s ease,border-color .16s ease,background .16s ease}
+.category-card:hover::before{border-color:#ad96db;box-shadow:0 3px 9px rgba(65,40,120,.12)}
+.category-card[aria-pressed=true]::before{background:linear-gradient(180deg,#fff1f8,#f5e5fb);border:2px solid #9a3d93;box-shadow:0 4px 11px rgba(154,61,147,.13)}
+.category-card:focus-visible{outline:3px solid var(--accent);outline-offset:3px}.category-card[aria-pressed=true]{color:#7f267e}
+.category-art{display:grid;place-items:center;width:100px;height:96px;position:relative;pointer-events:none}.category-art svg{display:block;width:100%;height:100%;overflow:visible;filter:drop-shadow(0 5px 4px rgba(35,22,56,.13))}
+.category-caption{display:flex;align-items:center;justify-content:center;min-height:38px;width:100%;font-size:.89rem;font-weight:750;line-height:1.18;letter-spacing:-.015em;pointer-events:none}
+.category-check{display:none;position:absolute;bottom:-6px;left:50%;transform:translateX(-50%);width:21px;height:21px;border:2px solid #fff;border-radius:50%;background:#9a3d93;color:white;place-items:center;font-size:.73rem;font-weight:900;box-shadow:0 1px 5px rgba(0,0,0,.14)}
+.category-card[aria-pressed=true] .category-check{display:grid}.category-section+.shop-heading{scroll-margin-top:132px}.shop{grid-template-columns:1fr}.category-empty{grid-column:1/-1;padding:28px 16px;text-align:center;color:var(--muted);background:var(--card);border:1px dashed var(--line);border-radius:12px}.category-empty strong{display:block;color:var(--ink);margin-bottom:5px}.category-empty button{display:block;margin:13px auto 0;background:var(--brand);color:var(--onbrand);border:0;border-radius:8px;padding:9px 15px;font-weight:700;cursor:pointer}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]) .category-card::before{background:linear-gradient(180deg,#2d263b,#352c46);border-color:#54476b}:root:not([data-theme=light]) .category-card[aria-pressed=true]::before{background:linear-gradient(180deg,#3c2343,#502b58);border-color:#d484cc}:root:not([data-theme=light]) .category-card[aria-pressed=true]{color:#f5b0ed}}
+@media(max-width:650px){.category-section{margin-top:14px;padding:10px 5px 7px;border-radius:14px}.category-head{padding:0 6px 3px}.category-head h2{font-size:1.06rem}.category-head .hint{font-size:.7rem}.category-controls button{width:28px;height:28px;font-size:1.05rem}.category-strip{gap:8px;padding:3px 5px 12px;scrollbar-width:none}.category-strip::-webkit-scrollbar{display:none}.category-card{flex-basis:92px;width:92px;min-height:120px;padding:0 4px 7px}.category-card::before{inset:30px 0 0;border-radius:12px}.category-art{width:80px;height:76px}.category-caption{font-size:.75rem;min-height:33px}.category-check{width:19px;height:19px;bottom:-6px}}
 </style>
 </head>
 <body>
 <div class="top">
  <div class="bar"><div class="logo">GlobalMall</div><input class="search" id="q" type="search" placeholder="Search products" aria-label="Search"><button class="cartbtn" id="open">Cart (<span id="count">0</span>)</button></div>
  <div class="account-nav" aria-label="Account navigation"><a href="account.html">Login / My Account</a><a href="account.html?mode=signup">Sign up</a><a href="account.html?mode=seller">Become a Seller</a></div>
- <nav class="nav" id="nav"></nav>
+ 
 </div>
 <div class="wrap">
  <section class="slider" aria-roledescription="carousel" aria-label="Offers">
@@ -102,15 +118,13 @@ h2{font-size:1.4rem;font-weight:500;margin:26px 0 12px}
   <button class="arr next" id="next" aria-label="Next slide">&#8250;</button>
   <div class="dots" id="dots"></div>
  </section>
- <div class="tiles">
-   <button class="tile" data-sort="rel"><i>🔥</i>Trending Now</button>
-   <button class="tile" data-sort="low"><i>💸</i>Budget Buys</button>
-   <button class="tile" data-sort="rating"><i>⭐</i>Top Rated Picks</button>
-   <button class="tile" data-sort="high"><i>💎</i>Premium Picks</button>
- </div>
- <h2 id="shop">Products For You</h2>
+ <section class="category-section" aria-labelledby="category-title">
+ <div class="category-head"><div><h2 id="category-title">Shop by Category</h2><p class="hint">Explore more collections</p></div><div class="category-controls"><button type="button" id="cat-prev" aria-label="Previous categories">‹</button><button type="button" id="cat-next" aria-label="More categories">›</button></div></div>
+ <div class="category-strip" id="category-strip" aria-label="Product categories"></div>
+</section>
+ <h2 id="shop" class="shop-heading">Products For You</h2>
  <div class="shop">
-  <aside class="side"><h4>Category</h4><div id="cats"></div></aside>
+  
   <main>
    <div class="sort"><span id="num" class="nm"></span><select id="sort" aria-label="Sort by"><option value="rel">Sort by: Relevance</option><option value="low">Price: Low to High</option><option value="high">Price: High to Low</option><option value="rating">Rating</option></select></div>
    <div class="grid" id="grid"></div>
@@ -124,7 +138,7 @@ var WHATSAPP = "91XXXXXXXXXX"; // country code ke saath, bina +
 // cat: abhi khali hai. Baad me category rakhni ho to yahan likhein, menu apne aap aa jayega.
 // img: apni photo ka naam (jaise "bag1.jpg") jo isi folder me upload karein. Khali ho to emoji dikhega.
 var PRODUCTS = [
- {id:1,name:"Red Floral Embroidered Handbag (26x10x20 cm)",cat:"",price:999,mrp:1799,rating:4.3,reviews:120,emoji:"👜",bg:"#f7d6dc",img:""},
+ {id:1,name:"Red Floral Embroidered Handbag (26x10x20 cm)",cat:"Bags & Luggage",price:999,mrp:1799,rating:4.3,reviews:120,emoji:"👜",bg:"#f7d6dc",img:""},
  {id:2,name:"Sample Product 2",cat:"",price:749,mrp:1299,rating:4.1,reviews:86,emoji:"🛍️",bg:"#e1dbee",img:""},
  {id:3,name:"Sample Product 3",cat:"",price:499,mrp:999,rating:3.9,reviews:54,emoji:"🛍️",bg:"#fde7c4",img:""},
  {id:4,name:"Sample Product 4",cat:"",price:299,mrp:799,rating:4.2,reviews:310,emoji:"🛍️",bg:"#d9ecdf",img:""},
@@ -134,26 +148,59 @@ var PRODUCTS = [
  {id:8,name:"Sample Product 8",cat:"",price:199,mrp:499,rating:4.1,reviews:158,emoji:"🛍️",bg:"#d9ecdf",img:""}
 ];
 // ========================================================
-var CATS=["All"].concat(PRODUCTS.map(function(p){return p.cat}).filter(function(c,i,a){return c&&a.indexOf(c)===i}));
+// Category card illustrations are decorative original product graphics.
+function artWrap(body){return '<svg viewBox="0 0 100 96" fill="none" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">'+body+'</svg>';}
+var CATEGORY_ICONS={
+ all:artWrap('<defs><linearGradient id="shopping-bag" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#fa63bc"/><stop offset="1" stop-color="#a21886"/></linearGradient></defs><ellipse cx="52" cy="87" rx="31" ry="5" fill="#b6a0c3" opacity=".3"/><path d="M23 24 76 21l3 60-54 5-8-10Z" fill="#a82282"/><path d="M25 24 76 21l4 60-55 5Z" fill="url(#shopping-bag)"/><path d="M25 24 18 32l-1 44 8 10Z" fill="#982070"/><path d="M36 33v-9a14 14 0 0 1 28 0v9" stroke="#fff0f8" stroke-width="4.5" stroke-linecap="round"/><path d="M36 38v11a14 14 0 0 0 28 0V37" stroke="#f6c3df" stroke-width="3.8" stroke-linecap="round"/>'),
+ sarees:artWrap('<defs><linearGradient id="saree-red"><stop stop-color="#df4050"/><stop offset="1" stop-color="#83142d"/></linearGradient></defs><ellipse cx="53" cy="87" rx="35" ry="5" fill="#ae929f" opacity=".3"/><path d="M43 9q16-4 24 12l-4 19 11 39-38 10-23-12q18-10 23-32Z" fill="url(#saree-red)"/><path d="M43 9q-5 16-7 36L13 77l10 5Q42 69 48 39l8-25Z" fill="#b91930"/><path d="M56 14q10 29 15 65l-10 5q-6-38-15-61Z" fill="#efbe6a"/><path d="M20 76q24 11 54 3l-1 6Q45 96 14 82Z" fill="#eac46e"/><path d="M31 80q11-18 16-40m-9 42q13-25 14-42m-6 44q10-23 10-40" stroke="#f3a16e" stroke-width="1.2" opacity=".85"/><path d="M43 9 56 14 53 24 39 19Z" fill="#f3ce80"/><circle cx="51" cy="20" r="1.6" fill="#ad2735"/>'),
+ men:artWrap('<defs><linearGradient id="shirt-blue" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#d4efff"/><stop offset="1" stop-color="#73a8d3"/></linearGradient></defs><ellipse cx="50" cy="87" rx="30" ry="4" fill="#9caec5" opacity=".3"/><path d="M37 13 25 19 16 44l11 10 7-13v43h39V35l-8-15-13-8Z" fill="url(#shirt-blue)"/><path d="M37 13 47 24l-7 11-12-15 9-7ZM52 12l-5 12 9 11 9-15Z" fill="#a9d0ef"/><path d="M47 24v59" stroke="#5789b6" stroke-width="1.5"/><path d="M59 40h11v13l-6 4-5-4Z" fill="#d0e9fa" stroke="#83afd3" stroke-width="1"/><path d="M34 42h-9l-7 5 7 6h9Z" fill="#b1d7f1"/><g fill="#f4fbff"><circle cx="48" cy="40" r="1.4"/><circle cx="48" cy="52" r="1.4"/><circle cx="48" cy="65" r="1.4"/><circle cx="48" cy="77" r="1.4"/></g>'),
+ women:artWrap('<ellipse cx="50" cy="87" rx="30" ry="5" fill="#b1a2c0" opacity=".3"/><path d="M36 12 20 24l-8 30 11 4 10-24-4 48q22 12 43 0l-4-48 10 24 11-4-8-30-16-12Z" fill="#744ab1"/><path d="M36 12q14 13 29 0l-5 17-10 7-9-7Z" fill="#ffc9da"/><path d="M49 36v43M37 44l-4 30m29-30 4 30" stroke="#ba9be1" stroke-width="1.8"/><path d="M31 78q19 8 39 0" stroke="#e5bd72" stroke-width="3"/><g fill="#f9c97f"><circle cx="40" cy="48" r="1.5"/><circle cx="59" cy="48" r="1.5"/><circle cx="37" cy="65" r="1.5"/><circle cx="62" cy="65" r="1.5"/></g>'),
+ bags:artWrap('<defs><linearGradient id="bag-leather" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#bd824a"/><stop offset="1" stop-color="#835032"/></linearGradient></defs><ellipse cx="50" cy="86" rx="36" ry="5" fill="#af9da0" opacity=".3"/><path d="M21 37h58l8 39q0 8-8 9H21q-8 0-8-9Z" fill="url(#bag-leather)"/><path d="M30 40v-13q0-14 20-14t20 14v13" stroke="#90572f" stroke-width="6" stroke-linecap="round"/><path d="M31 40v-13q0-13 19-13t19 13v13" stroke="#d6a46d" stroke-width="2.2" stroke-linecap="round"/><path d="M21 40q29 15 58 0" stroke="#d9a16e" stroke-width="2"/><rect x="43" y="49" width="14" height="12" rx="2" fill="#ecca83"/><rect x="47" y="53" width="6" height="4" rx="1" fill="#8b5836"/><path d="M22 75q28 5 56 0" stroke="#d2a475" stroke-width="1.5" stroke-dasharray="2 2"/>'),
+ footwear:artWrap('<ellipse cx="50" cy="86" rx="37" ry="5" fill="#a7a8bd" opacity=".3"/><g transform="rotate(-12 51 52)"><path d="M13 45q12 1 21-17l12-11 12 27q7 12 25 12 9 1 9 11-6 7-16 7H20q-10-3-10-12Z" fill="#3f4b75"/><path d="M11 62q20 4 40 4h40v9q-35 8-70 2-10-2-10-15Z" fill="#f7f4ef" stroke="#c0c6d0"/><path d="M34 30l11-7 11 24-17 1Z" fill="#a5c3ec"/><path d="m39 32 10-3m-8 9 11-3m-9 9 12-2" stroke="#fff" stroke-width="2.8" stroke-linecap="round"/><path d="M21 53q14 4 13 12" stroke="#8298bd" stroke-width="2"/></g>'),
+ electronics:artWrap('<ellipse cx="50" cy="87" rx="37" ry="4" fill="#a5b0c4" opacity=".3"/><rect x="48" y="10" width="36" height="72" rx="7" fill="#303b66"/><rect x="51" y="14" width="30" height="64" rx="5" fill="#add1ff"/><path d="M51 55 81 25v53H51Z" fill="#778ad9"/><rect x="59" y="16" width="13" height="3" rx="1.5" fill="#303b66"/><path d="M18 53v-9a20 20 0 0 1 40 0v9" stroke="#414353" stroke-width="6" stroke-linecap="round"/><path d="M23 44a15 15 0 0 1 30 0" stroke="#898f9e" stroke-width="2"/><rect x="13" y="49" width="13" height="24" rx="5" fill="#262e42"/><rect x="51" y="49" width="13" height="24" rx="5" fill="#262e42"/><rect x="17" y="51" width="4" height="18" rx="2" fill="#697383"/><rect x="55" y="51" width="4" height="18" rx="2" fill="#697383"/>'),
+ beauty:artWrap('<ellipse cx="51" cy="85" rx="32" ry="5" fill="#b6a2bf" opacity=".3"/><path d="M25 20h27v61H25q-4 0-4-5V25q0-5 4-5Z" fill="#f2abc8"/><rect x="28" y="9" width="18" height="13" rx="2" fill="#502e54"/><rect x="26" y="36" width="21" height="28" rx="3" fill="#fff2f5"/><path d="M31 43h12m-12 6h8m-8 6h12" stroke="#b45d84" stroke-width="2" stroke-linecap="round"/><rect x="62" y="36" width="16" height="46" rx="3" fill="#302640"/><rect x="64" y="26" width="12" height="13" rx="2" fill="#e6b873"/><path d="M65 27V13q9-4 11 4v10Z" fill="#d34068"/><path d="M55 76h32v5q0 6-5 6H60q-5 0-5-6Z" fill="#d88ab0"/>'),
+ jewellery:artWrap('<ellipse cx="50" cy="86" rx="31" ry="5" fill="#c8b5a1" opacity=".25"/><path d="M19 16q0 31 30 49 31-18 32-49" stroke="#8c581d" stroke-width="5" stroke-linecap="round"/><path d="M19 16q0 31 30 49 31-18 32-49" stroke="#f3ca6b" stroke-width="3" stroke-linecap="round" stroke-dasharray="3 3"/><path d="m49 51 11 13-11 16-11-16Z" fill="#dca845" stroke="#f9de86" stroke-width="2.8"/><path d="m49 58 6 6-6 9-6-9Z" fill="#d9526a"/><path d="M24 18q-7 8-7 17 0 7 7 10 7-3 7-10 0-9-7-17Zm52 0q-7 8-7 17 0 7 7 10 7-3 7-10 0-9-7-17Z" fill="#f3c765" stroke="#a9752c" stroke-width="1.2"/>'),
+ home:artWrap('<ellipse cx="51" cy="86" rx="36" ry="5" fill="#a5c0b9" opacity=".3"/><path d="M15 47h56l-6 30q-3 7-11 8H32q-8-1-11-8Z" fill="#95c7bf"/><path d="M13 48q30 10 60 0M27 56l4 19m11-17v20m13-22-3 19" stroke="#569c94" stroke-width="2.2" stroke-linecap="round"/><path d="M32 49V25q0-8 8-8h9q8 0 8 8v24" stroke="#cf9d62" stroke-width="5.5" stroke-linecap="round"/><path d="M64 34h18v24q0 8-9 8t-9-8Z" fill="#f3d3a4"/><path d="M82 40h5q8 0 6 8-1 6-11 7" stroke="#bd8e53" stroke-width="3.8"/><path d="M66 12q-6 7 1 13M75 7q-5 8 1 14" stroke="#acbaac" stroke-width="2.2" stroke-linecap="round"/>'),
+ health:artWrap('<ellipse cx="50" cy="86" rx="35" ry="4.5" fill="#a6c1b3" opacity=".3"/><rect x="24" y="26" width="43" height="58" rx="11" fill="#e8eee0" stroke="#a6b5a4"/><rect x="32" y="13" width="27" height="15" rx="4" fill="#488565"/><rect x="29" y="43" width="33" height="28" rx="5" fill="#5e9d79"/><path d="M45 48v18m-9-9h18" stroke="#fff" stroke-width="4.5" stroke-linecap="round"/><path d="M72 46q-2-20 17-21-1 16-17 21Z" fill="#71a76d"/><path d="M73 44q6-10 12-14" stroke="#54854f" stroke-width="1.5"/><path d="M72 55q12-12 21-3-10 9-21 3Z" fill="#97b96e"/>')
+};
+var CATEGORY_ITEMS=[
+ {value:"All",label:"For You",art:"all"},
+ {value:"Sarees",label:"Sarees",art:"sarees"},
+ {value:"Men's Shirts & T-Shirts",label:"Men's Shirts & T-Shirts",art:"men"},
+ {value:"Women's Fashion",label:"Women's Fashion",art:"women"},
+ {value:"Bags & Luggage",label:"Bags & Luggage",art:"bags"},
+ {value:"Footwear",label:"Footwear",art:"footwear"},
+ {value:"Electronics",label:"Electronics",art:"electronics"},
+ {value:"Beauty & Personal Care",label:"Beauty & Care",art:"beauty"},
+ {value:"Jewellery",label:"Jewellery",art:"jewellery"},
+ {value:"Home & Kitchen",label:"Home & Kitchen",art:"home"},
+ {value:"Health & Wellness",label:"Health & Wellness",art:"health"}
+];
 var st={cat:"All",sort:"rel",q:""},cart={};
 function $(i){return document.getElementById(i)}
 function inr(n){return "Rs. "+n}
 function esc(s){return String(s).replace(/[&<>"]/g,function(c){return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]})}
 function catUI(){
- $("nav").innerHTML=CATS.map(function(c){return '<button data-cat="'+esc(c)+'" class="'+(c===st.cat?"on":"")+'">'+esc(c)+'</button>'}).join("");
- $("cats").innerHTML=CATS.map(function(c){return '<button data-cat="'+esc(c)+'" class="'+(c===st.cat?"on":"")+'">'+esc(c)+'</button>'}).join("");
+ var shelf=$("category-strip");
+ if(!shelf.children.length){
+  shelf.innerHTML=CATEGORY_ITEMS.map(function(c){return '<button type="button" class="category-card" data-cat="'+esc(c.value)+'" aria-pressed="false"><span class="category-art">'+CATEGORY_ICONS[c.art]+'</span><span class="category-caption">'+esc(c.label)+'</span><span class="category-check" aria-hidden="true">✓</span></button>'}).join("");
+ }
+ [].forEach.call(shelf.children,function(c){c.setAttribute("aria-pressed",c.dataset.cat===st.cat?"true":"false")});
 }
+$("cat-prev").onclick=function(){$("category-strip").scrollBy({left:-Math.max(260,$("category-strip").clientWidth*.65),behavior:"smooth"})};
+$("cat-next").onclick=function(){$("category-strip").scrollBy({left:Math.max(260,$("category-strip").clientWidth*.65),behavior:"smooth"})};
 function list(){
  var a=PRODUCTS.filter(function(p){return (st.cat==="All"||p.cat===st.cat)&&p.name.toLowerCase().indexOf(st.q.toLowerCase())>-1});
  if(st.sort==="low")a.sort(function(x,y){return x.price-y.price});
  if(st.sort==="high")a.sort(function(x,y){return y.price-x.price});
  if(st.sort==="rating")a.sort(function(x,y){return y.rating-x.rating});
- $("num").textContent=a.length+" products";
+ $("shop").textContent=st.cat==="All"?"Products For You":st.cat;
+ $("num").textContent=a.length+(a.length===1?" product":" products");
  $("grid").innerHTML=a.length?a.map(function(p){
   var off=Math.round((1-p.price/p.mrp)*100);
   var pic=p.img?'<img src="'+esc(p.img)+'" alt="'+esc(p.name)+'">':p.emoji;
   return '<div class="card"><div class="pic" style="background:'+p.bg+'">'+pic+'</div><div class="cb"><div class="nm">'+esc(p.name)+'</div><div class="pr">'+inr(p.price)+'<s>'+inr(p.mrp)+'</s><em>'+off+'% off</em></div><div class="rt"><b>'+p.rating+' &#9733;</b>'+p.reviews+' Reviews</div><button class="add" data-add="'+p.id+'">Add to cart</button></div></div>';
- }).join(""):'<div class="empty">Koi product nahi mila. Doosra naam try karein.</div>';
+ }).join(""):(st.q?'<div class="category-empty"><strong>No matching products</strong>Try another search term or explore all products.<button type="button" data-cat="All">For You</button></div>':'<div class="category-empty"><strong>No products listed in this category yet</strong>Explore other GlobalMall collections.<button type="button" data-cat="All">Browse all products</button></div>');
 }
 function setCart(){
  var n=0,t=0,m="Hello GlobalMall, I want to order:\n",h="";
@@ -165,8 +212,8 @@ function setCart(){
 }
 document.addEventListener("click",function(e){
  var t=e.target.closest("[data-cat],[data-sort],[data-add],[data-m],[data-p]");if(!t)return;
- if(t.dataset.cat){st.cat=t.dataset.cat;catUI();list();$("shop").scrollIntoView()}
- if(t.dataset.sort){st.sort=t.dataset.sort;$("sort").value=st.sort;list();$("shop").scrollIntoView()}
+ if(t.dataset.cat){st.cat=t.dataset.cat;if(t.dataset.cat==="All"&&!t.classList.contains("category-card")){st.q="";$("q").value=""}catUI();list()}
+ if(t.dataset.sort){st.cat="All";st.sort=t.dataset.sort;$("sort").value=st.sort;catUI();list();$("shop").scrollIntoView()}
  if(t.dataset.add){cart[t.dataset.add]=(cart[t.dataset.add]||0)+1;setCart();$("cart").classList.add("open")}
  if(t.dataset.m){var k=t.dataset.m;cart[k]--;if(cart[k]<=0)delete cart[k];setCart()}
  if(t.dataset.p){cart[t.dataset.p]++;setCart()}
@@ -213,7 +260,7 @@ sl.onmouseleave=play;
 sl.addEventListener("touchstart",function(e){x0=e.touches[0].clientX},{passive:true});
 sl.addEventListener("touchend",function(e){if(x0===null)return;var d=e.changedTouches[0].clientX-x0;if(Math.abs(d)>40){go(si+(d<0?1:-1));play()}x0=null});
 go(0);play();
-if(CATS.length<2)document.body.classList.add("nocat");
+
 catUI();list();setCart();
 </script>
 </body>
