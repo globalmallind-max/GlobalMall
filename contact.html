@@ -35,25 +35,25 @@ h1{font-size:1.7rem;margin:6px 0 4px}
  <h1>Contact &amp; Support</h1>
  <p class="nm">Order, delivery ya kisi bhi sawaal ke liye humse sampark karein.</p>
  <div class="grid">
-  <div class="box"><b>WhatsApp</b><span class="nm">Seedha chat karein</span><a class="go" id="wachat" href="#" target="_blank" rel="noopener">Chat on WhatsApp</a></div>
-  <div class="box"><b>Email</b><span class="nm" id="emailtxt"></span><a class="go alt" id="mailbtn" href="#">Send Email</a></div>
-  <div class="box"><b>Apna message likhein</b><input id="cn" placeholder="Aapka naam" aria-label="Name"><textarea id="cm" rows="4" placeholder="Aapka sawaal ya problem" aria-label="Message"></textarea><div class="two"><button class="go" id="sendwa">WhatsApp se bhejein</button><button class="go alt" id="sendmail">Email se bhejein</button></div></div>
+  <div class="box"><b>WhatsApp</b><span class="nm">+91 9084022094 • Seedha chat karein</span><a class="go" id="wachat" href="#" target="_blank" rel="noopener">Chat on WhatsApp</a></div>
+  <div class="box"><b>Customer support</b><span class="nm">Product aur demo order ke sawaal WhatsApp par bhejein. Apna password ya OTP kabhi share na karein.</span></div>
+  <div class="box"><b>Apna message likhein</b><input id="cn" placeholder="Aapka naam" aria-label="Name"><textarea id="cm" rows="4" placeholder="Aapka sawaal ya problem" aria-label="Message"></textarea><div class="two"><button class="go" id="sendwa">WhatsApp se bhejein</button></div></div>
  </div>
 </div>
 <a class="fab" id="fab" href="#" target="_blank" rel="noopener" aria-label="Chat on WhatsApp">&#128172; WhatsApp</a>
 <script>
 // ===== EDIT HERE: index.html wala hi number aur email yahan bhi daalein =====
-var WHATSAPP = "91XXXXXXXXXX"; // country code ke saath, bina +
-var EMAIL = "aapka-email@example.com";
+var WHATSAPP = "919084022094"; // country code ke saath, bina +
+
 // ===========================================================================
 function $(i){return document.getElementById(i)}
 var HI="Hello GlobalMall, mujhe help chahiye.";
 $("wachat").href=$("fab").href="https://wa.me/"+WHATSAPP+"?text="+encodeURIComponent(HI);
-$("mailbtn").href="mailto:"+EMAIL+"?subject="+encodeURIComponent("Support - GlobalMall");
-$("emailtxt").textContent=EMAIL;
+
+
 function cmsg(){var n=$("cn").value.trim(),m=$("cm").value.trim();return (n?"Naam: "+n+"\n":"")+(m||"Mujhe help chahiye.")}
 $("sendwa").onclick=function(){window.open("https://wa.me/"+WHATSAPP+"?text="+encodeURIComponent("Hello GlobalMall,\n"+cmsg()),"_blank")};
-$("sendmail").onclick=function(){location.href="mailto:"+EMAIL+"?subject="+encodeURIComponent("Support - GlobalMall")+"&body="+encodeURIComponent(cmsg())};
+
 </script>
 </body>
 </html>
