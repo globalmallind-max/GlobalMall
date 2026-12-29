@@ -64,7 +64,7 @@ h2{font-size:1.4rem;font-weight:500;margin:26px 0 12px}
 .row{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:10px 0;border-bottom:1px solid var(--line);font-size:.92rem}
 .row button{width:26px;height:26px;border:1px solid var(--line);background:none;border-radius:6px;cursor:pointer}
 .tot{display:flex;justify-content:space-between;font-weight:700;padding:12px 0}
-.go{display:block;text-align:center;background:var(--brand);color:var(--onbrand);padding:11px;border-radius:8px;font-weight:700;text-decoration:none}
+.go{display:block;text-align:center;background:var(--brand);color:var(--onbrand);padding:11px;border-radius:8px;font-weight:700;text-decoration:none;border:0;cursor:pointer;width:100%;min-height:44px}.go:disabled{opacity:.6;cursor:not-allowed}.checkout-note{font-size:.88rem;line-height:1.45;color:var(--muted);margin:8px 0}.support-link{display:block;text-align:center;color:var(--brand);font-size:.85rem;text-decoration:none;font-weight:650;margin-top:10px}.support-link:hover{text-decoration:underline}
 .x{align-self:flex-end;background:none;border:0;font-size:1.6rem;cursor:pointer}
 .nocat .nav,.nocat .side{display:none}.nocat .shop{grid-template-columns:1fr}
 @media (max-width:820px){.shop{grid-template-columns:1fr}.side{display:none}.tiles{grid-template-columns:repeat(2,1fr)}}
@@ -131,10 +131,11 @@ h2{font-size:1.4rem;font-weight:500;margin:26px 0 12px}
   </main>
  </div>
 </div>
-<aside id="cart" aria-label="Cart"><button class="x" id="close" aria-label="Close cart">&times;</button><h3>Your cart</h3><div class="items" id="items"></div><div class="tot"><span>Total</span><span id="total"></span></div><a class="go" id="wa" href="#" target="_blank" rel="noopener">Order on WhatsApp</a></aside>
+<aside id="cart" aria-label="Cart"><button class="x" id="close" aria-label="Close cart">&times;</button><h3>Your cart</h3><div class="items" id="items"></div><div class="tot"><span>Total</span><span id="total"></span></div><p id="checkout-note" class="checkout-note" role="status">Sign in is required to send a demo order. No real payment or purchase will be made.</p><button type="button" class="go" id="checkout" disabled>Sign in to checkout</button><a class="support-link" href="contact.html">Need help? Contact GlobalMall on WhatsApp</a></aside>
+<script defer src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.121.0"></script>
 <script>
 // ===== EDIT HERE: apna WhatsApp number aur products =====
-var WHATSAPP = "91XXXXXXXXXX"; // country code ke saath, bina +
+var WHATSAPP = '919084022094'; // Business WhatsApp for clearly marked demo orders
 // cat: abhi khali hai. Baad me category rakhni ho to yahan likhein, menu apne aap aa jayega.
 // img: apni photo ka naam (jaise "bag1.jpg") jo isi folder me upload karein. Khali ho to emoji dikhega.
 var PRODUCTS = [
@@ -177,6 +178,8 @@ var CATEGORY_ITEMS=[
  {value:"Health & Wellness",label:"Health & Wellness",art:"health"}
 ];
 var st={cat:"All",sort:"rel",q:""},cart={};
+try{var stored=JSON.parse(sessionStorage.getItem("globalmall-cart-preview-v1")||"{}");PRODUCTS.forEach(function(p){var q=Number(stored[p.id]);if(Number.isInteger(q)&&q>0)cart[p.id]=Math.min(q,99)})}catch(_){}
+var checkoutClient=null,verifiedCustomer=false,cartCount=0,checkingCheckout=false;
 function $(i){return document.getElementById(i)}
 function inr(n){return "Rs. "+n}
 function esc(s){return String(s).replace(/[&<>"]/g,function(c){return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]})}
@@ -203,20 +206,44 @@ function list(){
  }).join(""):(st.q?'<div class="category-empty"><strong>No matching products</strong>Try another search term or explore all products.<button type="button" data-cat="All">For You</button></div>':'<div class="category-empty"><strong>No products listed in this category yet</strong>Explore other GlobalMall collections.<button type="button" data-cat="All">Browse all products</button></div>');
 }
 function setCart(){
- var n=0,t=0,m="Hello GlobalMall, I want to order:\n",h="";
- PRODUCTS.forEach(function(p){var q=cart[p.id];if(!q)return;n+=q;t+=q*p.price;m+=q+" x "+p.name+" = "+inr(q*p.price)+"\n";
+ var n=0,t=0,h="";
+ PRODUCTS.forEach(function(p){var q=cart[p.id];if(!q)return;n+=q;t+=q*p.price;
   h+='<div class="row"><span>'+esc(p.name)+'</span><span><button data-m="'+p.id+'" aria-label="Decrease">-</button> '+q+' <button data-p="'+p.id+'" aria-label="Increase">+</button></span></div>'});
  $("items").innerHTML=h||'<p class="nm">Cart khali hai.</p>';
  $("count").textContent=n;$("total").textContent=inr(t);
- $("wa").href=n?"https://wa.me/"+WHATSAPP+"?text="+encodeURIComponent(m+"Total: "+inr(t)):"#";
+ cartCount=n;try{sessionStorage.setItem("globalmall-cart-preview-v1",JSON.stringify(cart))}catch(_){}renderCheckout();
 }
+function renderCheckout(){
+ var button=$("checkout");button.disabled=!cartCount||checkingCheckout;
+ button.textContent=checkingCheckout?"Checking account…":verifiedCustomer?"Send demo order on WhatsApp":"Sign in to checkout";
+ $("checkout-note").textContent=verifiedCustomer?"Signed in. Send a clearly labelled demo order to test the store. No payment or purchase is made.":"Sign in or create an account before sending a demo order. No payment or purchase is made.";
+}
+async function verifyCustomer(){
+ if(!checkoutClient)return false;
+ try{var result=await checkoutClient.auth.getSession();if(result.error||!result.data.session)return false;var current=await checkoutClient.auth.getUser();return !current.error&&!!current.data.user}catch(_){return false}
+}
+async function refreshCheckout(){
+ verifiedCustomer=await verifyCustomer();renderCheckout();
+}
+function setupCheckout(){
+ if(location.hostname.endsWith(".github.io")||!window.supabase?.createClient)return;
+ try{checkoutClient=window.supabase.createClient("https://mohpjqqmxucgnnvsvwdp.supabase.co","sb_publishable_LyPkh5UgQaMeAyy9t2zUwQ_66ZHga48",{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:false,storageKey:"globalmall-auth-v1"}});checkoutClient.auth.onAuthStateChange(function(){setTimeout(refreshCheckout,0)});refreshCheckout()}catch(_){}
+}
+$("checkout").onclick=async function(){
+ if(!cartCount||checkingCheckout)return;
+ checkingCheckout=true;renderCheckout();
+ verifiedCustomer=await verifyCustomer();checkingCheckout=false;renderCheckout();
+ if(!verifiedCustomer){location.href=location.hostname.endsWith(".github.io")?"https://globalmall.globalmallind.workers.dev/account.html?mode=signup":"account.html?mode=signup";return;}
+ var lines=["GLOBALMALL DEMO / TEST ORDER","Not a real purchase. Please do not dispatch or collect payment."];var total=0;PRODUCTS.forEach(function(p){var q=cart[p.id];if(q){total+=q*p.price;lines.push(q+" x "+p.name+" = "+inr(q*p.price));}});lines.push("Demo total: "+inr(total));location.href="https://wa.me/"+WHATSAPP+"?text="+encodeURIComponent(lines.join("\n"));
+};
+window.addEventListener("load",setupCheckout,{once:true});
 document.addEventListener("click",function(e){
  var t=e.target.closest("[data-cat],[data-sort],[data-add],[data-m],[data-p]");if(!t)return;
  if(t.dataset.cat){st.cat=t.dataset.cat;if(t.dataset.cat==="All"&&!t.classList.contains("category-card")){st.q="";$("q").value=""}catUI();list()}
  if(t.dataset.sort){st.cat="All";st.sort=t.dataset.sort;$("sort").value=st.sort;catUI();list();$("shop").scrollIntoView()}
- if(t.dataset.add){cart[t.dataset.add]=(cart[t.dataset.add]||0)+1;setCart();$("cart").classList.add("open")}
+ if(t.dataset.add){cart[t.dataset.add]=Math.min((cart[t.dataset.add]||0)+1,99);setCart();$("cart").classList.add("open")}
  if(t.dataset.m){var k=t.dataset.m;cart[k]--;if(cart[k]<=0)delete cart[k];setCart()}
- if(t.dataset.p){cart[t.dataset.p]++;setCart()}
+ if(t.dataset.p){cart[t.dataset.p]=Math.min((cart[t.dataset.p]||0)+1,99);setCart()}
 });
 $("q").oninput=function(){st.q=this.value;list()};
 $("sort").onchange=function(){st.sort=this.value;list()};
@@ -263,5 +290,6 @@ go(0);play();
 
 catUI();list();setCart();
 </script>
+<footer style="text-align:center;padding:18px;color:var(--muted);font-size:.9rem"><a href="contact.html" style="color:var(--brand);font-weight:650">Contact &amp; WhatsApp Support</a></footer>
 </body>
 </html>
