@@ -5,7 +5,7 @@ process.chdir(root);
 // Deploy only the storefront. Legacy pages and source files stay out of public assets.
 rmSync('dist', { recursive: true, force: true });
 mkdirSync('dist', { recursive: true });
-for (const file of ['index.html', 'account.html', 'contact.html']) {
+for (const file of ['index.html', 'account.html', 'contact.html', 'admin.html']) {
   copyFileSync(file, 'dist/' + file);
 }
 // Preserve the root homepage while retaining exact .html account URLs.
