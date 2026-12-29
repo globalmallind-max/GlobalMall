@@ -1,0 +1,12 @@
+{
+  "name": "globalmall",
+  "compatibility_date": "2026-12-29",
+  "workers_dev": true,
+  "build": {
+    "command": "node scripts/build-cloudflare.mjs"
+  },
+  "assets": {
+    "directory": "./dist",
+    "html_handling": "none"
+  }
+}
