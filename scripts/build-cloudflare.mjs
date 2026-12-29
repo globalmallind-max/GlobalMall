@@ -8,6 +8,8 @@ mkdirSync('dist', { recursive: true });
 for (const file of ['index.html', 'account.html', 'contact.html']) {
   copyFileSync(file, 'dist/' + file);
 }
+// Preserve the root homepage while retaining exact .html account URLs.
+writeFileSync('dist/_redirects', '/ /index.html 200\n');
 // Keep email confirmation/reset callbacks on the deployed storefront domain.
 // Supabase must separately allow the exact production /account.html URL.
 const path = 'dist/account.html';
