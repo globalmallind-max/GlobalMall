@@ -55,8 +55,8 @@ h2{font-size:1.4rem;font-weight:500;margin:26px 0 12px}
 .pr em{font-style:normal;font-weight:600;font-size:.85rem;color:var(--green)}
 .rt{display:flex;align-items:center;gap:6px;font-size:.8rem;color:var(--muted);margin-bottom:6px}
 .rt b{background:var(--green);color:#fff;border-radius:999px;padding:1px 8px}
-.add{margin-top:auto;border:1.5px solid var(--brand);background:none;color:var(--brand);border-radius:8px;padding:7px;font-weight:700;cursor:pointer}
-.add:focus-visible,.go:focus-visible,.cartbtn:focus-visible,.tile:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+.product-actions{display:grid;gap:7px;margin-top:auto;padding-top:6px}.add,.buy{border:1.5px solid var(--brand);border-radius:8px;padding:8px 6px;font-weight:700;cursor:pointer;min-height:40px;width:100%}.add{background:none;color:var(--brand)}.buy{background:var(--brand);color:var(--onbrand)}.buy:hover{filter:brightness(1.08)}.back-cart{border:1px solid var(--line);border-radius:8px;background:var(--card);color:var(--brand);padding:9px;width:100%;font-weight:650;margin-top:8px;cursor:pointer}[hidden]{display:none!important}
+.add:focus-visible,.buy:focus-visible,.back-cart:focus-visible,.go:focus-visible,.cartbtn:focus-visible,.tile:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
 .empty{grid-column:1/-1;color:var(--muted);padding:30px 0}
 #cart{position:fixed;inset:0 0 0 auto;width:min(380px,100%);background:var(--card);border-left:1px solid var(--line);padding:calc(16px + env(safe-area-inset-top,0px)) 16px calc(16px + env(safe-area-inset-bottom,0px));transform:translateX(100%);transition:transform .25s;display:flex;flex-direction:column;z-index:6}
 #cart.open{transform:none}
@@ -131,7 +131,7 @@ h2{font-size:1.4rem;font-weight:500;margin:26px 0 12px}
   </main>
  </div>
 </div>
-<aside id="cart" aria-label="Cart"><button class="x" id="close" aria-label="Close cart">&times;</button><h3>Your cart</h3><div class="items" id="items"></div><div class="tot"><span>Total</span><span id="total"></span></div><p id="checkout-note" class="checkout-note" role="status">Sign in is required to send a demo order. No real payment or purchase will be made.</p><button type="button" class="go" id="checkout" disabled>Sign in to checkout</button><a class="support-link" href="contact.html">Need help? Contact GlobalMall on WhatsApp</a></aside>
+<aside id="cart" aria-label="Cart"><button class="x" id="close" aria-label="Close cart">&times;</button><h3 id="cart-title">Your cart</h3><div class="items" id="items"></div><div class="tot"><span>Total</span><span id="total"></span></div><p id="checkout-note" class="checkout-note" role="status">Sign in is required to send a demo order. No real payment or purchase will be made.</p><button type="button" class="go" id="checkout" disabled>Sign in to checkout</button><button type="button" class="back-cart" id="back-cart" hidden>Back to shopping cart</button><a class="support-link" href="contact.html">Need help? Contact GlobalMall on WhatsApp</a></aside>
 <script defer src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.121.0"></script>
 <script>
 // ===== EDIT HERE: apna WhatsApp number aur products =====
@@ -179,7 +179,10 @@ var CATEGORY_ITEMS=[
 ];
 var st={cat:"All",sort:"rel",q:""},cart={};
 try{var stored=JSON.parse(sessionStorage.getItem("globalmall-cart-preview-v1")||"{}");PRODUCTS.forEach(function(p){var q=Number(stored[p.id]);if(Number.isInteger(q)&&q>0)cart[p.id]=Math.min(q,99)})}catch(_){}
-var checkoutClient=null,verifiedCustomer=false,cartCount=0,checkingCheckout=false;
+var checkoutClient=null,verifiedCustomer=false,cartCount=0,checkingCheckout=false,buyNowId=null;
+try{var pendingBuy=sessionStorage.getItem('globalmall-buy-now-v1');if(PRODUCTS.some(function(p){return String(p.id)===pendingBuy})){buyNowId=pendingBuy}}catch(_){}
+function setBuyNow(id){buyNowId=id===null?null:String(id);try{if(buyNowId)sessionStorage.setItem('globalmall-buy-now-v1',buyNowId);else sessionStorage.removeItem('globalmall-buy-now-v1')}catch(_){}}
+function checkoutQuantity(p){return buyNowId?(String(p.id)===buyNowId?1:0):(cart[p.id]||0)}
 function $(i){return document.getElementById(i)}
 function inr(n){return "Rs. "+n}
 function esc(s){return String(s).replace(/[&<>"]/g,function(c){return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]})}
@@ -202,19 +205,20 @@ function list(){
  $("grid").innerHTML=a.length?a.map(function(p){
   var off=Math.round((1-p.price/p.mrp)*100);
   var pic=p.img?'<img src="'+esc(p.img)+'" alt="'+esc(p.name)+'">':p.emoji;
-  return '<div class="card"><div class="pic" style="background:'+p.bg+'">'+pic+'</div><div class="cb"><div class="nm">'+esc(p.name)+'</div><div class="pr">'+inr(p.price)+'<s>'+inr(p.mrp)+'</s><em>'+off+'% off</em></div><div class="rt"><b>'+p.rating+' &#9733;</b>'+p.reviews+' Reviews</div><button class="add" data-add="'+p.id+'">Add to cart</button></div></div>';
+  return '<div class="card"><div class="pic" style="background:'+p.bg+'">'+pic+'</div><div class="cb"><div class="nm">'+esc(p.name)+'</div><div class="pr">'+inr(p.price)+'<s>'+inr(p.mrp)+'</s><em>'+off+'% off</em></div><div class="rt"><b>'+p.rating+' &#9733;</b>'+p.reviews+' Reviews</div><div class="product-actions"><button type="button" class="add" data-add="'+p.id+'">Add to Cart</button><button type="button" class="buy" data-buy="'+p.id+'">Buy Now</button></div></div></div>';
  }).join(""):(st.q?'<div class="category-empty"><strong>No matching products</strong>Try another search term or explore all products.<button type="button" data-cat="All">For You</button></div>':'<div class="category-empty"><strong>No products listed in this category yet</strong>Explore other GlobalMall collections.<button type="button" data-cat="All">Browse all products</button></div>');
 }
 function setCart(){
  var n=0,t=0,h="";
- PRODUCTS.forEach(function(p){var q=cart[p.id];if(!q)return;n+=q;t+=q*p.price;
-  h+='<div class="row"><span>'+esc(p.name)+'</span><span><button data-m="'+p.id+'" aria-label="Decrease">-</button> '+q+' <button data-p="'+p.id+'" aria-label="Increase">+</button></span></div>'});
+ PRODUCTS.forEach(function(p){n+=cart[p.id]||0;var q=checkoutQuantity(p);if(!q)return;t+=q*p.price;
+  h+='<div class="row"><span>'+esc(p.name)+'</span><span>'+(buyNowId?"Quantity: 1":'<button data-m="'+p.id+'" aria-label="Decrease">-</button> '+q+' <button data-p="'+p.id+'" aria-label="Increase">+</button>')+'</span></div>'});
+ $("cart-title").textContent=buyNowId?"Buy Now · Demo checkout":"Your cart";$("back-cart").hidden=!buyNowId;
  $("items").innerHTML=h||'<p class="nm">Cart khali hai.</p>';
  $("count").textContent=n;$("total").textContent=inr(t);
  cartCount=n;try{sessionStorage.setItem("globalmall-cart-preview-v1",JSON.stringify(cart))}catch(_){}renderCheckout();
 }
 function renderCheckout(){
- var button=$("checkout");button.disabled=!cartCount||checkingCheckout;
+ var button=$("checkout");button.disabled=(!buyNowId&&!cartCount)||checkingCheckout;
  button.textContent=checkingCheckout?"Checking account…":verifiedCustomer?"Send demo order on WhatsApp":"Sign in to checkout";
  $("checkout-note").textContent=verifiedCustomer?"Signed in. Send a clearly labelled demo order to test the store. No payment or purchase is made.":"Sign in or create an account before sending a demo order. No payment or purchase is made.";
 }
@@ -230,25 +234,29 @@ function setupCheckout(){
  try{checkoutClient=window.supabase.createClient("https://mohpjqqmxucgnnvsvwdp.supabase.co","sb_publishable_LyPkh5UgQaMeAyy9t2zUwQ_66ZHga48",{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:false,storageKey:"globalmall-auth-v1"}});checkoutClient.auth.onAuthStateChange(function(){setTimeout(refreshCheckout,0)});refreshCheckout()}catch(_){}
 }
 $("checkout").onclick=async function(){
- if(!cartCount||checkingCheckout)return;
+ if((!buyNowId&&!cartCount)||checkingCheckout)return;
+ var selectionMode=buyNowId,selection=PRODUCTS.map(function(p){return {p:p,q:checkoutQuantity(p)}}).filter(function(x){return x.q>0});
  checkingCheckout=true;renderCheckout();
  verifiedCustomer=await verifyCustomer();checkingCheckout=false;renderCheckout();
+ if(selectionMode!==buyNowId||selection.some(function(x){return checkoutQuantity(x.p)!==x.q})||PRODUCTS.some(function(p){return checkoutQuantity(p)>0&&!selection.some(function(x){return x.p.id===p.id})}))return;
  if(!verifiedCustomer){location.href=location.hostname.endsWith(".github.io")?"https://globalmall.globalmallind.workers.dev/account.html?mode=signup":"account.html?mode=signup";return;}
- var lines=["GLOBALMALL DEMO / TEST ORDER","Not a real purchase. Please do not dispatch or collect payment."];var total=0;PRODUCTS.forEach(function(p){var q=cart[p.id];if(q){total+=q*p.price;lines.push(q+" x "+p.name+" = "+inr(q*p.price));}});lines.push("Demo total: "+inr(total));location.href="https://wa.me/"+WHATSAPP+"?text="+encodeURIComponent(lines.join("\n"));
+ var lines=["GLOBALMALL DEMO / TEST ORDER","Not a real purchase. Please do not dispatch or collect payment."];var total=0;selection.forEach(function(x){var p=x.p,q=x.q;total+=q*p.price;lines.push(q+" x "+p.name+" = "+inr(q*p.price));});lines.push("Demo total: "+inr(total));if(buyNowId){setBuyNow(null);setCart();}location.href="https://wa.me/"+WHATSAPP+"?text="+encodeURIComponent(lines.join("\n"));
 };
 window.addEventListener("load",setupCheckout,{once:true});
 document.addEventListener("click",function(e){
- var t=e.target.closest("[data-cat],[data-sort],[data-add],[data-m],[data-p]");if(!t)return;
+ var t=e.target.closest("[data-cat],[data-sort],[data-add],[data-buy],[data-m],[data-p]");if(!t)return;
  if(t.dataset.cat){st.cat=t.dataset.cat;if(t.dataset.cat==="All"&&!t.classList.contains("category-card")){st.q="";$("q").value=""}catUI();list()}
  if(t.dataset.sort){st.cat="All";st.sort=t.dataset.sort;$("sort").value=st.sort;catUI();list();$("shop").scrollIntoView()}
- if(t.dataset.add){cart[t.dataset.add]=Math.min((cart[t.dataset.add]||0)+1,99);setCart();$("cart").classList.add("open")}
+ if(t.dataset.buy){setBuyNow(t.dataset.buy);setCart();$("cart").classList.add("open")}
+ if(t.dataset.add){setBuyNow(null);cart[t.dataset.add]=Math.min((cart[t.dataset.add]||0)+1,99);setCart();$("cart").classList.add("open")}
  if(t.dataset.m){var k=t.dataset.m;cart[k]--;if(cart[k]<=0)delete cart[k];setCart()}
  if(t.dataset.p){cart[t.dataset.p]=Math.min((cart[t.dataset.p]||0)+1,99);setCart()}
 });
 $("q").oninput=function(){st.q=this.value;list()};
 $("sort").onchange=function(){st.sort=this.value;list()};
-$("open").onclick=function(){$("cart").classList.add("open")};
-$("close").onclick=function(){$("cart").classList.remove("open")};
+$("open").onclick=function(){setBuyNow(null);setCart();$("cart").classList.add("open")};
+$("back-cart").onclick=function(){setBuyNow(null);setCart()};
+$("close").onclick=function(){setBuyNow(null);setCart();$("cart").classList.remove("open")};
 // ===== GlobalMall carousel: original retail merchandising copy and illustrations =====
 var SLIDE_ART={
  bag:'<svg viewBox="0 0 260 220" fill="none" aria-hidden="true"><circle cx="135" cy="110" r="101" fill="#fff" opacity=".13"/><ellipse cx="130" cy="195" rx="100" ry="10" fill="#180e3a" opacity=".22"/><g transform="rotate(-10 89 124)"><rect x="34" y="81" width="105" height="105" rx="15" fill="#f2cef4"/><path d="M62 83v-16a25 25 0 0 1 50 0v16" stroke="#fef4ff" stroke-width="8" stroke-linecap="round"/><path d="M64 148l22-22 22 22" stroke="#80529f" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/></g><g transform="rotate(9 167 115)"><rect x="110" y="61" width="106" height="129" rx="15" fill="#fff0c7"/><path d="M137 63V48a26 26 0 0 1 52 0v15" stroke="#fff7e4" stroke-width="8" stroke-linecap="round"/><path d="m159 117 7 14 15 2-11 10 3 15-14-7-14 7 3-15-11-10 15-2 7-14Z" fill="#d38a33"/></g><path d="M32 35v24M20 47h24M228 49v22M217 60h22" stroke="#fff" stroke-width="3" stroke-linecap="round" opacity=".75"/></svg>',
@@ -288,7 +296,7 @@ sl.addEventListener("touchstart",function(e){x0=e.touches[0].clientX},{passive:t
 sl.addEventListener("touchend",function(e){if(x0===null)return;var d=e.changedTouches[0].clientX-x0;if(Math.abs(d)>40){go(si+(d<0?1:-1));play()}x0=null});
 go(0);play();
 
-catUI();list();setCart();
+catUI();list();setCart();if(buyNowId)$("cart").classList.add("open");
 </script>
 <footer style="text-align:center;padding:18px;color:var(--muted);font-size:.9rem"><a href="contact.html" style="color:var(--brand);font-weight:650">Contact &amp; WhatsApp Support</a></footer>
 </body>
