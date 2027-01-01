@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>GlobalMall - Online Shopping</title>
+<title>GlobalMall India - Online Shopping for Bags, Kitchen &amp; More</title>
 <style>
 :root{--bg:#f6f4fa;--card:#fff;--ink:#23202e;--muted:#6d6880;--line:#e3deee;--brand:#4a2fa3;--accent:#f59e0b;--green:#0b8a4b;--onbrand:#fff;
 box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
@@ -111,6 +111,7 @@ h2{font-size:1.4rem;font-weight:500;margin:26px 0 12px}
 @media(prefers-color-scheme:dark){:root:not([data-theme=light]) .category-card::before{background:linear-gradient(180deg,#2d263b,#352c46);border-color:#54476b}:root:not([data-theme=light]) .category-card[aria-pressed=true]::before{background:linear-gradient(180deg,#3c2343,#502b58);border-color:#d484cc}:root:not([data-theme=light]) .category-card[aria-pressed=true]{color:#f5b0ed}}
 @media(max-width:650px){.category-section{margin-top:14px;padding:10px 5px 7px;border-radius:14px}.category-head{padding:0 6px 3px}.category-head h2{font-size:1.06rem}.category-head .hint{font-size:.7rem}.category-controls button{width:28px;height:28px;font-size:1.05rem}.category-strip{gap:8px;padding:3px 5px 12px;scrollbar-width:none}.category-strip::-webkit-scrollbar{display:none}.category-card{flex-basis:92px;width:92px;min-height:120px;padding:0 4px 7px}.category-card::before{inset:30px 0 0;border-radius:12px}.category-art{width:80px;height:76px}.category-caption{font-size:.75rem;min-height:33px}.category-check{width:19px;height:19px;bottom:-6px}}
 .store-footer{border-top:1px solid var(--line);background:var(--card);text-align:center;padding:24px 16px;color:var(--muted);font-size:.86rem}.store-footer strong{display:block;color:var(--brand);font-size:1.2rem}.store-footer span{display:block;margin:4px 0 12px}.store-footer nav{max-width:1000px;margin:0 auto 14px;display:flex;justify-content:center;flex-wrap:wrap;gap:10px 22px}.store-footer a{color:var(--brand);font-weight:700;text-decoration:none}.store-footer a:hover{text-decoration:underline}.store-footer small{font-size:.77rem}
+.seo-nav{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:10px;margin:12px 0}.seo-nav a,.detail-link{font-weight:700;color:var(--brand);text-decoration:none}.detail-link:hover,.seo-nav a:hover{text-decoration:underline}.share-product{border:0;background:var(--bg);color:var(--brand);font-weight:650;cursor:pointer;border-radius:6px;padding:6px 8px;font-size:.8rem}.product-links{display:flex;gap:6px;align-items:center;justify-content:space-between;margin:8px 0;flex-wrap:wrap}.share-status{font-size:.8rem;color:var(--muted)}
 </style>
 </head>
 <body>
@@ -134,7 +135,7 @@ h2{font-size:1.4rem;font-weight:500;margin:26px 0 12px}
  <div class="category-head"><div><h2 id="category-title">Shop by Category</h2><p class="hint">Explore more collections</p></div><div class="category-controls"><button type="button" id="cat-prev" aria-label="Previous categories">‹</button><button type="button" id="cat-next" aria-label="More categories">›</button></div></div>
  <div class="category-strip" id="category-strip" aria-label="Product categories"></div>
 </section>
- <h2 id="shop" class="shop-heading">Products For You</h2>
+ <div class="seo-nav"><a href="/shop">Browse all products and categories ›</a><button type="button" class="share-product" id="share-store">Share GlobalMall</button><span id="share-status" class="share-status" role="status"></span></div><h2 id="shop" class="shop-heading">Products For You</h2>
  <div class="shop">
   
   <main>
@@ -177,7 +178,10 @@ var CATEGORY_ITEMS=[
  {value:"Health & Wellness",label:"Health & Wellness",art:"health"}
 ];
 
-var st={cat:"All",sort:"rel",q:""},cart={};
+var st={cat:"All",sort:"rel",q:"",product:null},cart={};
+var sharedProduct=new URLSearchParams(location.search).get("product");if(!/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(sharedProduct||""))sharedProduct=null;else st.product=sharedProduct.toLowerCase();
+function productLink(id){return "/product/"+encodeURIComponent(String(id))}
+async function sharePage(title,path){var url=new URL(path,location.origin).href;try{if(navigator.share){await navigator.share({title:title,text:"Shop on GlobalMall",url:url});return}if(navigator.clipboard){await navigator.clipboard.writeText(url);$("share-status").textContent="Link copied. Share it with friends.";return}}catch(err){if(err&&err.name==="AbortError")return}window.prompt("Copy the link to share:",url)}
 try{var stored=JSON.parse(sessionStorage.getItem("globalmall-cart-preview-v1")||"{}");Object.keys(stored||{}).forEach(function(id){var q=Number(stored[id]);if((/^[0-9a-f-]{36}$/i.test(id))&&Number.isInteger(q)&&q>0)cart[id]=Math.min(q,99)})}catch(_){}
 var checkoutClient=null,verifiedCustomer=false,cartCount=0,checkingCheckout=false,buyNowId=null;
 try{var pendingBuy=sessionStorage.getItem('globalmall-buy-now-v1');if(pendingBuy&&(/^[0-9a-f-]{36}$/i.test(pendingBuy))){buyNowId=pendingBuy}}catch(_){}
@@ -225,18 +229,18 @@ function catUI(){
 $("cat-prev").onclick=function(){$("category-strip").scrollBy({left:-Math.max(260,$("category-strip").clientWidth*.65),behavior:"smooth"})};
 $("cat-next").onclick=function(){$("category-strip").scrollBy({left:Math.max(260,$("category-strip").clientWidth*.65),behavior:"smooth"})};
 function list(){
- var a=PRODUCTS.filter(function(p){return (st.cat==="All"||p.cat===st.cat)&&(p.name+" "+(p.brand||"")).toLowerCase().indexOf(st.q.toLowerCase())>-1});
+ var a=PRODUCTS.filter(function(p){return (!st.product||String(p.id)===st.product)&&(st.cat==="All"||p.cat===st.cat)&&(p.name+" "+(p.brand||"")).toLowerCase().indexOf(st.q.toLowerCase())>-1});
  if(st.sort==="low")a.sort(function(x,y){return x.price-y.price});
  if(st.sort==="high")a.sort(function(x,y){return y.price-x.price});
  if(st.sort==="rating")a.sort(function(x,y){return y.rating-x.rating});
- $("shop").textContent=st.cat==="All"?"Products For You":st.cat;
+ $("shop").textContent=st.product?"Selected product":st.cat==="All"?"Products For You":st.cat;
  $("num").textContent=a.length+(a.length===1?" product":" products");
  if(catalogLoading){$("num").textContent="Loading products…";$("grid").innerHTML='<div class="category-empty">Loading live products…</div>';return;}if(catalogError){$("num").textContent="Catalog unavailable";$("grid").innerHTML='<div class="category-empty"><strong>Unable to load products</strong>Refresh to try again.</div>';return;}
  $("grid").innerHTML=a.length?a.map(function(p){
   var hasMrp=Number.isFinite(p.mrp)&&p.mrp>p.price,off=hasMrp?Math.round((1-p.price/p.mrp)*100):0;
   var pic=p.img?'<img loading="lazy" referrerpolicy="no-referrer" src="'+esc(p.img)+'" alt="'+esc(p.name)+'">':p.emoji;
-  var available=p.stock>0,disabled=available?'':' disabled';return '<div class="card"><div class="pic" style="background:'+p.bg+'">'+pic+'</div><div class="cb"><div class="nm">'+esc(p.name)+'</div><div class="pr">'+inr(p.price)+(hasMrp?'<s>'+inr(p.mrp)+'</s><em>'+off+'% off</em>':'')+'</div><div class="rt">'+((p.brand&&p.brand.toLowerCase()!=='unbranded'?esc(p.brand)+' · ':'')+(available?'In stock':'Out of stock'))+'</div><div class="product-actions"><button type="button" class="add" data-add="'+esc(p.id)+'"'+disabled+'>Add to Cart</button><button type="button" class="buy" data-buy="'+esc(p.id)+'"'+disabled+'>Buy Now</button></div></div></div>';
- }).join(""):(st.q?'<div class="category-empty"><strong>No matching products</strong>Try another search term or explore all products.<button type="button" data-cat="All">For You</button></div>':'<div class="category-empty"><strong>No products listed in this category yet</strong>Explore other GlobalMall collections.<button type="button" data-cat="All">Browse all products</button></div>');
+  var available=p.stock>0,disabled=available?'':' disabled';return '<div class="card"><div class="pic" style="background:'+p.bg+'">'+pic+'</div><div class="cb"><div class="nm"><a class="detail-link" href="'+productLink(p.id)+'">'+esc(p.name)+'</a></div><div class="pr">'+inr(p.price)+(hasMrp?'<s>'+inr(p.mrp)+'</s><em>'+off+'% off</em>':'')+'</div><div class="rt">'+((p.brand&&p.brand.toLowerCase()!=='unbranded'?esc(p.brand)+' · ':'')+(available?'In stock':'Out of stock'))+'</div><div class="product-links"><a class="detail-link" href="'+productLink(p.id)+'">Details</a><button type="button" class="share-product" data-share="'+esc(p.id)+'">Share</button></div><div class="product-actions"><button type="button" class="add" data-add="'+esc(p.id)+'"'+disabled+'>Add to Cart</button><button type="button" class="buy" data-buy="'+esc(p.id)+'"'+disabled+'>Buy Now</button></div></div></div>';
+ }).join(""):(st.product?'<div class="category-empty"><strong>This product is unavailable</strong><button type="button" data-cat="All">Browse all products</button></div>':st.q?'<div class="category-empty"><strong>No matching products</strong>Try another search term or explore all products.<button type="button" data-cat="All">For You</button></div>':'<div class="category-empty"><strong>No products listed in this category yet</strong>Explore other GlobalMall collections.<button type="button" data-cat="All">Browse all products</button></div>');
 }
 function setCart(){
  var n=0,t=0,h="";
@@ -267,14 +271,15 @@ async function loadLiveCatalog(){
  if(!checkoutClient)return;
  try{const result=await checkoutClient.from('products').select('id,name,brand,price,mrp,stock,image_url,categories(name)').eq('published',true).eq('review_status','approved').order('created_at',{ascending:false}).limit(100);
  if(result.error)throw result.error;
- const real=(result.data||[]).map(function(p){let img='';try{const u=new URL(p.image_url);if(u.protocol==='https:')img=u.href}catch(_){};return {id:String(p.id),name:p.name,brand:p.brand,cat:mapCategory(p.categories?.name),price:Number(p.price),mrp:p.mrp===null?null:Number(p.mrp),stock:Number(p.stock),img:img,emoji:'🛍️',bg:'#f2ecfa',rating:0,reviews:0}});
+ const raw=result.data||[];if(st.product&&!raw.some(p=>String(p.id)===st.product)){const extra=await checkoutClient.from('products').select('id,name,brand,price,mrp,stock,image_url,categories(name)').eq('published',true).eq('review_status','approved').eq('id',st.product).maybeSingle();if(!extra.error&&extra.data)raw.push(extra.data);}
+ const real=raw.map(function(p){let img='';try{const u=new URL(p.image_url);if(u.protocol==='https:')img=u.href}catch(_){};return {id:String(p.id),name:p.name,brand:p.brand,cat:mapCategory(p.categories?.name),price:Number(p.price),mrp:p.mrp===null?null:Number(p.mrp),stock:Number(p.stock),img:img,emoji:'🛍️',bg:'#f2ecfa',rating:0,reviews:0}});
  const featured=["439b4128-e69b-4255-ba81-a6d86039072e","9ab871e9-75f8-4cb4-a4fe-ea6bf8b6a4a7","d41ac4d6-5950-4256-b24a-3cfa95f3297a","335bcbf9-a161-441a-b329-1170c284a718","7be891f8-d5dc-4d22-8e6e-90e27ece1a47","82963f47-b2b7-43c1-8450-0045f6012767","cb0c8c95-9ff6-45b7-af8b-8fc81d9a5fb5","316b42a0-9809-47d4-83ba-5dd57ee6df89","1dcb8dd5-3ae1-463e-b08c-370023276954","d02e7ec9-ad0e-4d57-90a5-b975c5467eb4"],rank=new Map(featured.map((id,i)=>[id,i]));
  real.sort(function(a,b){const ar=rank.get(a.id)??999,br=rank.get(b.id)??999;return ar-br||Number(b.stock>0)-Number(a.stock>0)});PRODUCTS=real;catalogLoading=false;catalogError=false;
  let changed=false;for(const p of real){if(!CATEGORY_ITEMS.some(function(c){return c.value===p.cat})){CATEGORY_ITEMS.push({value:p.cat,label:p.cat,art:p.cat==='Fashion'?'women':'all'});changed=true;}}
  if(changed){$("category-strip").replaceChildren();catUI();}
  for(const k of Object.keys(cart)){const p=PRODUCTS.find(function(x){return String(x.id)===k});if(!p)delete cart[k];else {cart[k]=Math.min(cart[k],p.stock,99);if(!cart[k])delete cart[k];}}
  if(buyNowId&&!PRODUCTS.some(function(p){return String(p.id)===buyNowId&&p.stock>0}))setBuyNow(null);
- list();setCart();if(buyNowId)$("cart").classList.add("open");
+ list();setCart();if(st.product)$("shop").scrollIntoView({block:"start"});if(buyNowId)$("cart").classList.add("open");
  }catch(e){catalogLoading=false;catalogError=true;list();renderCheckout();console.warn('Catalog unavailable');}
 }
 function setupCheckout(){
@@ -292,15 +297,17 @@ $("checkout").onclick=async function(){
 };
 window.addEventListener("load",setupCheckout,{once:true});
 document.addEventListener("click",function(e){
- var t=e.target.closest("[data-cat],[data-sort],[data-add],[data-buy],[data-m],[data-p]");if(!t)return;
- if(t.dataset.cat){st.cat=t.dataset.cat;if(t.dataset.cat==="All"&&!t.classList.contains("category-card")){st.q="";$("q").value=""}catUI();list()}
- if(t.dataset.sort){st.cat="All";st.sort=t.dataset.sort;$("sort").value=st.sort;catUI();list();$("shop").scrollIntoView()}
+ var t=e.target.closest("[data-cat],[data-sort],[data-add],[data-buy],[data-m],[data-p],[data-share]");if(!t)return;
+ if(t.dataset.share){var p=PRODUCTS.find(function(x){return String(x.id)===t.dataset.share});if(p)sharePage(p.name,productLink(p.id));return}
+ if(t.dataset.cat){st.product=null;st.cat=t.dataset.cat;if(t.dataset.cat==="All"&&!t.classList.contains("category-card")){st.q="";$("q").value=""}catUI();list()}
+ if(t.dataset.sort){st.product=null;st.cat="All";st.sort=t.dataset.sort;$("sort").value=st.sort;catUI();list();$("shop").scrollIntoView()}
  if(t.dataset.buy){var p=PRODUCTS.find(function(p){return String(p.id)===t.dataset.buy});if(p&&p.stock>0){setBuyNow(t.dataset.buy);setCart();$("cart").classList.add("open")}}
  if(t.dataset.add){var p=PRODUCTS.find(function(p){return String(p.id)===t.dataset.add});if(p&&p.stock>0){setBuyNow(null);cart[t.dataset.add]=Math.min((cart[t.dataset.add]||0)+1,Math.min(99,p.stock));setCart();$("cart").classList.add("open")}}
  if(t.dataset.m){var k=t.dataset.m;cart[k]--;if(cart[k]<=0)delete cart[k];setCart()}
  if(t.dataset.p){var p=PRODUCTS.find(function(p){return String(p.id)===t.dataset.p});if(p){cart[t.dataset.p]=Math.min((cart[t.dataset.p]||0)+1,Math.min(99,p.stock));setCart()}}
 });
-$("q").oninput=function(){st.q=this.value;list()};
+$("q").oninput=function(){st.product=null;st.q=this.value;list()};
+$("share-store").onclick=function(){sharePage("GlobalMall – online shopping","/")};
 $("sort").onchange=function(){st.sort=this.value;list()};
 $("open").onclick=function(){setBuyNow(null);setCart();$("cart").classList.add("open")};
 $("back-cart").onclick=function(){setBuyNow(null);setCart()};
