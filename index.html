@@ -180,6 +180,7 @@ var CATEGORY_ITEMS=[
 
 var st={cat:"All",sort:"rel",q:"",product:null},cart={};
 var sharedProduct=new URLSearchParams(location.search).get("product");if(!/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(sharedProduct||""))sharedProduct=null;else st.product=sharedProduct.toLowerCase();
+var directBuy=!!st.product&&new URLSearchParams(location.search).get("buy")==="1";
 function productLink(id){return "/product/"+encodeURIComponent(String(id))}
 async function sharePage(title,path){var url=new URL(path,location.origin).href;try{if(navigator.share){await navigator.share({title:title,text:"Shop on GlobalMall",url:url});return}if(navigator.clipboard){await navigator.clipboard.writeText(url);$("share-status").textContent="Link copied. Share it with friends.";return}}catch(err){if(err&&err.name==="AbortError")return}window.prompt("Copy the link to share:",url)}
 try{var stored=JSON.parse(sessionStorage.getItem("globalmall-cart-preview-v1")||"{}");Object.keys(stored||{}).forEach(function(id){var q=Number(stored[id]);if((/^[0-9a-f-]{36}$/i.test(id))&&Number.isInteger(q)&&q>0)cart[id]=Math.min(q,99)})}catch(_){}
@@ -278,6 +279,7 @@ async function loadLiveCatalog(){
  let changed=false;for(const p of real){if(!CATEGORY_ITEMS.some(function(c){return c.value===p.cat})){CATEGORY_ITEMS.push({value:p.cat,label:p.cat,art:p.cat==='Fashion'?'women':'all'});changed=true;}}
  if(changed){$("category-strip").replaceChildren();catUI();}
  for(const k of Object.keys(cart)){const p=PRODUCTS.find(function(x){return String(x.id)===k});if(!p)delete cart[k];else {cart[k]=Math.min(cart[k],p.stock,99);if(!cart[k])delete cart[k];}}
+ if(directBuy){const selected=PRODUCTS.find(p=>String(p.id)===st.product&&p.stock>0);setBuyNow(selected?selected.id:null);directBuy=false;try{const clean=new URL(location.href);clean.searchParams.delete("buy");history.replaceState(null,"",clean.href)}catch(_){}}
  if(buyNowId&&!PRODUCTS.some(function(p){return String(p.id)===buyNowId&&p.stock>0}))setBuyNow(null);
  list();setCart();if(st.product)$("shop").scrollIntoView({block:"start"});if(buyNowId)$("cart").classList.add("open");
  }catch(e){catalogLoading=false;catalogError=true;list();renderCheckout();console.warn('Catalog unavailable');}
