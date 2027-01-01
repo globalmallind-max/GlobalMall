@@ -110,6 +110,7 @@ h2{font-size:1.4rem;font-weight:500;margin:26px 0 12px}
 .category-card[aria-pressed=true] .category-check{display:grid}.category-section+.shop-heading{scroll-margin-top:132px}.shop{grid-template-columns:1fr}.category-empty{grid-column:1/-1;padding:28px 16px;text-align:center;color:var(--muted);background:var(--card);border:1px dashed var(--line);border-radius:12px}.category-empty strong{display:block;color:var(--ink);margin-bottom:5px}.category-empty button{display:block;margin:13px auto 0;background:var(--brand);color:var(--onbrand);border:0;border-radius:8px;padding:9px 15px;font-weight:700;cursor:pointer}
 @media(prefers-color-scheme:dark){:root:not([data-theme=light]) .category-card::before{background:linear-gradient(180deg,#2d263b,#352c46);border-color:#54476b}:root:not([data-theme=light]) .category-card[aria-pressed=true]::before{background:linear-gradient(180deg,#3c2343,#502b58);border-color:#d484cc}:root:not([data-theme=light]) .category-card[aria-pressed=true]{color:#f5b0ed}}
 @media(max-width:650px){.category-section{margin-top:14px;padding:10px 5px 7px;border-radius:14px}.category-head{padding:0 6px 3px}.category-head h2{font-size:1.06rem}.category-head .hint{font-size:.7rem}.category-controls button{width:28px;height:28px;font-size:1.05rem}.category-strip{gap:8px;padding:3px 5px 12px;scrollbar-width:none}.category-strip::-webkit-scrollbar{display:none}.category-card{flex-basis:92px;width:92px;min-height:120px;padding:0 4px 7px}.category-card::before{inset:30px 0 0;border-radius:12px}.category-art{width:80px;height:76px}.category-caption{font-size:.75rem;min-height:33px}.category-check{width:19px;height:19px;bottom:-6px}}
+.store-footer{border-top:1px solid var(--line);background:var(--card);text-align:center;padding:24px 16px;color:var(--muted);font-size:.86rem}.store-footer strong{display:block;color:var(--brand);font-size:1.2rem}.store-footer span{display:block;margin:4px 0 12px}.store-footer nav{max-width:1000px;margin:0 auto 14px;display:flex;justify-content:center;flex-wrap:wrap;gap:10px 22px}.store-footer a{color:var(--brand);font-weight:700;text-decoration:none}.store-footer a:hover{text-decoration:underline}.store-footer small{font-size:.77rem}
 </style>
 </head>
 <body>
@@ -345,6 +346,6 @@ go(0);play();
 
 catUI();list();setCart();if(buyNowId)$("cart").classList.add("open");
 </script>
-<footer style="text-align:center;padding:18px;color:var(--muted);font-size:.9rem"><a href="contact.html" style="color:var(--brand);font-weight:650">Contact &amp; WhatsApp Support</a></footer>
+<footer class="store-footer" aria-label="GlobalMall information"><div><strong>GlobalMall</strong><span>Operated by Lokesh Ecommerce Services</span></div><nav aria-label="Store policies"><a href="contact.html#contact">Contact &amp; Support</a><a href="contact.html#shipping">Shipping</a><a href="contact.html#returns">Return &amp; Refund</a><a href="contact.html#privacy">Privacy Policy</a><a href="contact.html#terms">Terms &amp; Conditions</a><a href="contact.html#grievance">Grievance</a></nav><small>© 2027 GlobalMall</small></footer>
 </body>
 </html>
