@@ -358,8 +358,8 @@ $("checkout").onclick=async function(){
  checkingCheckout=true;renderCheckout();
  verifiedCustomer=await verifyCustomer();checkingCheckout=false;renderCheckout();
  if(selectionMode!==buyNowId||selection.some(function(x){return checkoutQuantity(x.p)!==x.q})||PRODUCTS.some(function(p){return checkoutQuantity(p)>0&&!selection.some(function(x){return x.p.id===p.id})}))return;
- if(!verifiedCustomer){location.href=location.hostname.endsWith(".github.io")?"https://globalmall.globalmallind.workers.dev/account.html?mode=signup":"account.html?mode=signup";return;}
- var entries=selection.map(function(x){return {id:String(x.p.id),q:Math.min(20,x.q)}});if(selection.some(function(x){return x.q>20})){alert('Orders allow up to 20 units of each item. Reduce quantity and try again.');return;}try{var prior=JSON.parse(sessionStorage.getItem('globalmall-real-order-v1')||'null');var same=prior&&JSON.stringify(prior.entries)===JSON.stringify(entries);sessionStorage.setItem('globalmall-real-order-v1',JSON.stringify({entries:entries,buy:!!buyNowId,keys:same?prior.keys||{}:{}}));}catch(_){alert('Unable to open secure checkout. Please allow session storage.');return;}location.href='orders.html';return;
+ if(!verifiedCustomer&&location.hostname.endsWith(".github.io")){location.href="https://globalmall.globalmallind.workers.dev/account.html?mode=signup";return;}
+ var entries=selection.map(function(x){return {id:String(x.p.id),q:Math.min(20,x.q)}});if(selection.some(function(x){return x.q>20})){alert('Orders allow up to 20 units of each item. Reduce quantity and try again.');return;}try{var prior=JSON.parse(sessionStorage.getItem('globalmall-real-order-v1')||'null');var same=prior&&JSON.stringify(prior.entries)===JSON.stringify(entries);sessionStorage.setItem('globalmall-real-order-v1',JSON.stringify({entries:entries,buy:!!buyNowId,keys:same?prior.keys||{}:{}}));}catch(_){alert('Unable to open secure checkout. Please allow session storage.');return;}location.href=verifiedCustomer?'orders.html':'account.html?mode=checkout';return;
 };
 window.addEventListener("load",setupCheckout,{once:true});
 document.addEventListener("click",function(e){
