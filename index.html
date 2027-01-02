@@ -112,6 +112,21 @@ h2{font-size:1.4rem;font-weight:500;margin:26px 0 12px}
 @media(max-width:650px){.category-section{margin-top:14px;padding:10px 5px 7px;border-radius:14px}.category-head{padding:0 6px 3px}.category-head h2{font-size:1.06rem}.category-head .hint{font-size:.7rem}.category-controls button{width:28px;height:28px;font-size:1.05rem}.category-strip{gap:8px;padding:3px 5px 12px;scrollbar-width:none}.category-strip::-webkit-scrollbar{display:none}.category-card{flex-basis:92px;width:92px;min-height:120px;padding:0 4px 7px}.category-card::before{inset:30px 0 0;border-radius:12px}.category-art{width:80px;height:76px}.category-caption{font-size:.75rem;min-height:33px}.category-check{width:19px;height:19px;bottom:-6px}}
 .store-footer{border-top:1px solid var(--line);background:var(--card);text-align:center;padding:24px 16px;color:var(--muted);font-size:.86rem}.store-footer strong{display:block;color:var(--brand);font-size:1.2rem}.store-footer span{display:block;margin:4px 0 12px}.store-footer nav{max-width:1000px;margin:0 auto 14px;display:flex;justify-content:center;flex-wrap:wrap;gap:10px 22px}.store-footer a{color:var(--brand);font-weight:700;text-decoration:none}.store-footer a:hover{text-decoration:underline}.store-footer small{font-size:.77rem}
 .seo-nav{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:10px;margin:12px 0}.seo-nav a,.detail-link{font-weight:700;color:var(--brand);text-decoration:none}.detail-link:hover,.seo-nav a:hover{text-decoration:underline}.share-product{border:0;background:var(--bg);color:var(--brand);font-weight:650;cursor:pointer;border-radius:6px;padding:6px 8px;font-size:.8rem}.product-links{display:flex;gap:6px;align-items:center;justify-content:space-between;margin:8px 0;flex-wrap:wrap}.share-status{font-size:.8rem;color:var(--muted)}
+
+/* GlobalMall account dropdown: clear, touch-friendly navigation. */
+.menu-trigger{width:44px;height:44px;border-radius:12px;background:#eee9f9;border-color:#dcd2ef;color:#4a2fa3;box-shadow:0 2px 6px rgba(74,47,163,.10);transition:background .15s,border-color .15s,box-shadow .15s}
+.menu-trigger[aria-expanded="true"],.menu-trigger:hover{background:#e3d9f7;border-color:#bba6e9;box-shadow:0 3px 9px rgba(74,47,163,.14)}
+.menu-trigger svg{width:24px;height:24px}
+.account-menu{top:calc(100% + 10px);min-width:min(264px,calc(100vw - 24px));padding:8px;border-radius:15px;box-shadow:0 12px 36px rgba(32,22,62,.22);z-index:10}
+.menu-heading{padding:10px 12px 11px;margin-bottom:4px;display:flex;flex-direction:column;gap:2px;border-bottom:1px solid var(--line)}
+.menu-heading strong{font-size:.98rem;color:var(--brand);font-weight:850;letter-spacing:-.01em}.menu-heading span{color:var(--muted);font-size:.72rem}
+.account-menu a,.account-menu button{display:flex;align-items:center;gap:12px;min-height:46px;padding:10px 12px;border-radius:9px;font-weight:650}
+.account-menu .menu-icon{width:21px;height:21px;flex:0 0 21px;color:var(--brand)}
+.account-menu a>span,.account-menu button>span{flex:1}.account-menu a::after{content:"";width:6px;height:6px;flex:0 0 6px;border-top:1.5px solid var(--muted);border-right:1.5px solid var(--muted);transform:rotate(45deg);margin-right:4px;opacity:.65}
+.account-menu .menu-logout{margin-top:5px;border-top:1px solid var(--line);border-radius:0 0 9px 9px}
+@media(max-width:650px){.menu-trigger{width:40px;height:40px}.menu-trigger svg{width:22px;height:22px}.account-menu{min-width:min(250px,calc(100vw - 24px))}}
+:root[data-theme="dark"] .menu-trigger{background:#352a4e;border-color:#55446f;color:#bba8ff}:root[data-theme="dark"] .menu-trigger[aria-expanded="true"],:root[data-theme="dark"] .menu-trigger:hover{background:#443360}
+@media(prefers-color-scheme:dark){:root:not([data-theme="light"]) .menu-trigger{background:#352a4e;border-color:#55446f;color:#bba8ff}:root:not([data-theme="light"]) .menu-trigger[aria-expanded="true"],:root:not([data-theme="light"]) .menu-trigger:hover{background:#443360}}
 </style>
 </head>
 <body>
@@ -120,7 +135,7 @@ h2{font-size:1.4rem;font-weight:500;margin:26px 0 12px}
  <a id="header-login" class="login-link" href="account.html" hidden>Login</a>
  <div class="menu-wrap" id="account-menu-wrap"><button type="button" class="menu-trigger" id="account-menu-toggle" aria-label="More options" aria-expanded="false" aria-controls="account-menu"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><circle cx="12" cy="5" r="2"/><circle cx="12" cy="12" r="2"/><circle cx="12" cy="19" r="2"/></svg></button>
  <nav class="account-menu" id="account-menu" aria-label="Account and shopping options" hidden>
- <a id="menu-signup" href="account.html?mode=signup" hidden>Sign up</a><a id="menu-profile" href="account.html" hidden>Profile</a><a href="orders.html">My Orders</a><a href="account.html?mode=seller">Become a Seller</a><a href="seller.html">Seller Dashboard</a><a href="contact.html">Help &amp; Support</a><button class="menu-logout" type="button" id="menu-logout" hidden>Logout</button><div class="menu-status" id="menu-status" role="status" hidden></div>
+ <div class="menu-heading"><strong>GlobalMall</strong><span>Account & shopping</span></div><a id="menu-signup" href="account.html?mode=signup" hidden><svg class="menu-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><circle cx="10" cy="8" r="3.5"/><path d="M3 20v-1.6a5.4 5.4 0 0 1 5.4-5.4h3.2M19 10v6m-3-3h6"/></svg><span>Sign up</span></a><a id="menu-profile" href="account.html" hidden><svg class="menu-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><circle cx="12" cy="8" r="3.5"/><path d="M4.5 20v-1.6a5.4 5.4 0 0 1 5.4-5.4h4.2a5.4 5.4 0 0 1 5.4 5.4V20"/></svg><span>Profile</span></a><a href="orders.html"><svg class="menu-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M4 7.5 12 3l8 4.5v9L12 21l-8-4.5zM4 7.5 12 12l8-4.5M12 12v9M8 5.3l8 4.5"/></svg><span>My Orders</span></a><a id="menu-seller" href="account.html?mode=seller"><svg class="menu-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M3 10l2-6h14l2 6M3 10a3 3 0 0 0 6 0 3 3 0 0 0 6 0 3 3 0 0 0 6 0M5 13v7h14v-7M10 20v-5h4v5"/></svg><span id="menu-seller-label">Become a Seller</span></a><a href="contact.html"><svg class="menu-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="9"/><path d="M9.1 9a3 3 0 1 1 4.9 2.2c-1.4.8-2 1.4-2 2.8m0 3h.01"/></svg><span>Help &amp; Support</span></a><button class="menu-logout" type="button" id="menu-logout" hidden><svg class="menu-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M10 4H5a1 1 0 0 0-1 1v14a1 1 0 0 0 1 1h5m4-12 4 4-4 4m4-4H9"/></svg><span>Logout</span></button><div class="menu-status" id="menu-status" role="status" hidden></div>
  </nav></div></div>
  
 </div>
@@ -190,13 +205,34 @@ function setBuyNow(id){buyNowId=id===null?null:String(id);try{if(buyNowId)sessio
 function checkoutQuantity(p){var q=buyNowId?(String(p.id)===buyNowId?1:0):(cart[p.id]||0);return Math.min(q,p.stock||0)}
 function $(i){return document.getElementById(i)}
 
-// A single compact menu; session affects visibility only, not access permissions.
+// Menu labels are convenience only; seller dashboard still enforces its own authorization and RLS.
+var sellerMenuGeneration=0;
+function setSellerMenu(label,href){
+ var link=$("menu-seller");$("menu-seller-label").textContent=label;link.setAttribute("href",href);
+}
 function renderAccountMenu(session){
  var signedIn=!!session?.user;
  $("header-login").hidden=signedIn;
  $("menu-signup").hidden=signedIn;
  $("menu-profile").hidden=!signedIn;
  $("menu-logout").hidden=!signedIn;
+ var generation=++sellerMenuGeneration,userId=session?.user?.id;
+ if(!userId){setSellerMenu("Become a Seller","account.html?mode=seller");return;}
+ // One safe link while the seller status resolves. Defer auth-dependent queries outside the auth callback.
+ setSellerMenu("Seller account","account.html?mode=seller");
+ setTimeout(function(){refreshSellerMenu(userId,generation)},0);
+}
+async function refreshSellerMenu(userId,generation){
+ if(!checkoutClient||generation!==sellerMenuGeneration)return;
+ try{
+  var auth=await checkoutClient.auth.getUser();
+  if(generation!==sellerMenuGeneration)return;
+  if(auth.error||auth.data?.user?.id!==userId)return;
+  var result=await checkoutClient.from("sellers").select("status").eq("user_id",userId).maybeSingle();
+  if(generation!==sellerMenuGeneration||result.error)return;
+  if(result.data)setSellerMenu("Seller Dashboard","seller.html");
+  else setSellerMenu("Become a Seller","account.html?mode=seller");
+ }catch(_){/* Keep the safe account link if status cannot be verified. */}
 }
 function menuOpen(open,focusBack){
  $("account-menu").hidden=!open;
