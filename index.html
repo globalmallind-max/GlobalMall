@@ -60,7 +60,7 @@ h2{font-size:1.4rem;font-weight:500;margin:26px 0 12px}
 .empty{grid-column:1/-1;color:var(--muted);padding:30px 0}
 #cart{position:fixed;inset:0 0 0 auto;width:min(380px,100%);background:var(--card);border-left:1px solid var(--line);padding:calc(16px + env(safe-area-inset-top,0px)) 16px calc(16px + env(safe-area-inset-bottom,0px));transform:translateX(100%);transition:transform .25s;display:flex;flex-direction:column;z-index:6}
 #cart.open{transform:none}
-#cart .items{flex:1;overflow:auto}
+#cart .items{flex:1;min-height:40px;overflow:auto}#cart{overflow-y:auto}.cart-price{flex:none;padding:12px 0 4px;border-top:1px solid var(--line)}.cart-price h4{font-size:.95rem;margin:0 0 10px}.cart-price label{font-size:.85rem;font-weight:650}.cart-pin-row{display:flex;gap:8px;margin:5px 0 10px}.cart-pin-row input{flex:1;min-width:0;padding:9px;border:1px solid var(--line);border-radius:7px;font:inherit;background:var(--card);color:inherit}.cart-pin-row button{border:1px solid var(--brand);color:var(--brand);background:var(--card);padding:8px 14px;border-radius:7px;font-weight:700;cursor:pointer}.cart-pin-row button:disabled{opacity:.5;cursor:not-allowed}.cart-price-line{display:flex;align-items:center;justify-content:space-between;gap:12px;font-size:.92rem;padding:7px 0}.cart-price-line strong{text-align:right}.cart-grand{font-size:1.03rem;border-top:1px solid var(--line);margin-top:4px;padding-top:12px;font-weight:700}
 .row{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:10px 0;border-bottom:1px solid var(--line);font-size:.92rem}
 .row button{width:26px;height:26px;border:1px solid var(--line);background:none;border-radius:6px;cursor:pointer}
 .tot{display:flex;justify-content:space-between;font-weight:700;padding:12px 0}
@@ -185,7 +185,7 @@ h2{font-size:1.4rem;font-weight:500;margin:26px 0 12px}
   </main>
  </div>
 </div>
-<aside id="cart" aria-label="Cart"><button class="x" id="close" aria-label="Close cart">&times;</button><h3 id="cart-title">Your cart</h3><div class="items" id="items"></div><div class="tot"><span>Total</span><span id="total"></span></div><p id="checkout-note" class="checkout-note" role="status">Sign in or create an account to request a COD order. Shipping is quoted before confirmation.</p><button type="button" class="go" id="checkout" disabled>Sign in to checkout</button><button type="button" class="back-cart" id="back-cart" hidden>Back to shopping cart</button><a class="support-link" href="contact.html">Need help? Contact GlobalMall on WhatsApp</a></aside>
+<aside id="cart" aria-label="Cart"><button class="x" id="close" aria-label="Close cart">&times;</button><h3 id="cart-title">Your cart</h3><div class="items" id="items"></div><section class="cart-price" aria-label="Price details"><h4>Price details</h4><label for="cart-pin">Delivery PIN code</label><div class="cart-pin-row"><input id="cart-pin" inputmode="numeric" maxlength="6" autocomplete="postal-code" pattern="[1-9][0-9]{5}" placeholder="6-digit PIN"><button type="button" id="cart-rate">Check</button></div><div class="cart-price-line"><span>Product price</span><strong id="total">₹0</strong></div><div class="cart-price-line"><span>Delivery charge</span><strong id="cart-delivery">Enter PIN</strong></div><div class="cart-price-line cart-grand"><span>Total payable</span><strong id="cart-payable">—</strong></div><p id="checkout-note" class="checkout-note" role="status">Enter your PIN to check delivery charges before ordering.</p></section><button type="button" class="go" id="checkout" disabled>Sign in to checkout</button><button type="button" class="back-cart" id="back-cart" hidden>Back to shopping cart</button><a class="support-link" href="contact.html">Need help? Contact GlobalMall on WhatsApp</a></aside>
 <script defer src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.121.0"></script>
 <script>
 // Live catalog only. Products are loaded from approved GlobalMall seller records.
@@ -226,6 +226,7 @@ function productLink(id){return "/product/"+encodeURIComponent(String(id))}
 async function sharePage(title,path){var url=new URL(path,location.origin).href;try{if(navigator.share){await navigator.share({title:title,text:"Shop on GlobalMall",url:url});return}if(navigator.clipboard){await navigator.clipboard.writeText(url);$("share-status").textContent="Link copied. Share it with friends.";return}}catch(err){if(err&&err.name==="AbortError")return}window.prompt("Copy the link to share:",url)}
 try{var stored=JSON.parse(sessionStorage.getItem("globalmall-cart-preview-v1")||"{}");Object.keys(stored||{}).forEach(function(id){var q=Number(stored[id]);if((/^[0-9a-f-]{36}$/i.test(id))&&Number.isInteger(q)&&q>0)cart[id]=Math.min(q,99)})}catch(_){}
 var checkoutClient=null,verifiedCustomer=false,cartCount=0,checkingCheckout=false,buyNowId=null;
+var previewUser=null,previewState=null,previewSerial=0,previewTimer=null;
 try{var pendingBuy=sessionStorage.getItem('globalmall-buy-now-v1');if(pendingBuy&&(/^[0-9a-f-]{36}$/i.test(pendingBuy))){buyNowId=pendingBuy}}catch(_){}
 function setBuyNow(id){buyNowId=id===null?null:String(id);try{if(buyNowId)sessionStorage.setItem('globalmall-buy-now-v1',buyNowId);else sessionStorage.removeItem('globalmall-buy-now-v1')}catch(_){}}
 function checkoutQuantity(p){var q=buyNowId?(String(p.id)===buyNowId?1:0):(cart[p.id]||0);return Math.min(q,p.stock||0)}
@@ -238,6 +239,7 @@ function setSellerMenu(label,href){
 }
 function renderAccountMenu(session){
  var signedIn=!!session?.user;
+ if(previewUser!==(session?.user?.id||null)){previewUser=session?.user?.id||null;verifiedCustomer=false;invalidateCartPreview();$("cart-pin").value="";renderCheckout();}
  $("header-login").hidden=signedIn;
  $("menu-signup").hidden=signedIn;
  $("menu-profile").hidden=!signedIn;
@@ -314,20 +316,68 @@ function setCart(){
  $("cart-title").textContent=buyNowId?"Buy Now":"Your cart";$("back-cart").hidden=!buyNowId;
  $("items").innerHTML=h||'<p class="nm">Cart khali hai.</p>';
  $("count").textContent=n;$("total").textContent=inr(t);
- cartCount=n;try{sessionStorage.setItem("globalmall-cart-preview-v1",JSON.stringify(cart))}catch(_){}renderCheckout();
+ cartCount=n;try{sessionStorage.setItem("globalmall-cart-preview-v1",JSON.stringify(cart))}catch(_){}renderCheckout();if($("cart").classList.contains("open"))scheduleCartQuote();
 }
+function cartPreviewItems(){return PRODUCTS.filter(p=>checkoutQuantity(p)>0).map(p=>({product_id:String(p.id),quantity:checkoutQuantity(p),price:p.price}));}
+function cartPin(){return $("cart-pin").value.trim();}
+function validCartPin(pin){return /^[1-9][0-9]{5}$/.test(pin);}
+function cartPreviewKey(){return JSON.stringify([previewUser,verifiedCustomer,cartPin(),cartPreviewItems()]);}
+function invalidateCartPreview(){previewSerial++;previewState=null;if(previewTimer!==null){clearTimeout(previewTimer);previewTimer=null;}}
+function cartPreviewMessage(code){return ({
+ packing_required:"Delivery charge not available yet: packing details are pending.",
+ non_gst_packing_required:"Delivery charge not available yet: packing details are pending.",
+ one_seller:"Different sellers: delivery is calculated separately for each parcel at checkout.",
+ separate_pickup:"Separate pickup locations: delivery is calculated at checkout.",
+ intrastate_only:"This seller cannot deliver outside their registered state.",
+ not_serviceable:"No COD courier available for this PIN.",
+ pickup_unavailable:"Seller pickup is not ready. Please try again later.",
+ too_many_requests:"Please wait a minute before checking again.",
+ product_unavailable:"An item is no longer available. Please refresh.",
+ package_limit:"Reduce quantity or order separately."
+})[code]||"Delivery charges unavailable. Please try again.";}
 function renderCheckout(){
- var button=$("checkout"),sel=PRODUCTS.filter(function(p){return checkoutQuantity(p)>0});
- button.disabled=!sel.length||checkingCheckout;
- button.textContent=checkingCheckout?"Checking account…":verifiedCustomer?"Request COD order":"Sign in to checkout";
- $("checkout-note").textContent="Real order request. Shipping fee will be quoted for your approval before confirmation.";
+ var button=$("checkout"),items=cartPreviewItems(),pin=cartPin(),key=cartPreviewKey();
+ if(previewState&&previewState.key!==key)invalidateCartPreview();
+ if(previewState?.status==="ready"&&Date.parse(previewState.data.expires_at)<=Date.now())invalidateCartPreview();
+ button.disabled=!items.length||checkingCheckout;
+ button.textContent=checkingCheckout?"Checking account…":verifiedCustomer?"Continue to checkout":"Sign in to checkout";
+ $("cart-rate").disabled=!items.length||!validCartPin(pin)||!verifiedCustomer||previewState?.status==="loading";
+ $("total").textContent=inr(items.reduce((n,x)=>n+x.price*x.quantity,0));
+ $("cart-payable").textContent="—";
+ $("cart-delivery").textContent=!items.length?"—":!validCartPin(pin)?"Enter PIN":!verifiedCustomer?"Sign in":"Check rate";
+ var note=!items.length?"Add an item to see delivery charges.":!validCartPin(pin)?"Enter your delivery PIN to check the full price.":!verifiedCustomer?"Sign in securely to calculate your delivery charge.": "Check delivery charge before continuing.";
+ if(previewState?.status==="loading"){$("cart-delivery").textContent="Calculating…";note="Checking the actual courier charge for your PIN."}
+ if(previewState?.status==="error"){$("cart-delivery").textContent="Unavailable";note=previewState.message;}
+ if(previewState?.status==="ready"){const d=previewState.data;$("total").textContent=inr(Number(d.subtotal));$("cart-delivery").textContent=inr(Number(d.shipping));$("cart-payable").textContent=inr(Number(d.total));note="Includes delivery charge. Review the final amount at checkout.";}
+ $("checkout-note").textContent=note;
 }
+async function checkCartDelivery(){
+ const items=cartPreviewItems(),pin=cartPin(),key=cartPreviewKey();
+ if(!verifiedCustomer||!previewUser||!checkoutClient||!validCartPin(pin)||!items.length||previewState?.status==="loading")return;
+ if(previewTimer!==null){clearTimeout(previewTimer);previewTimer=null;}
+ if(items.length>20||items.some(i=>i.quantity>20)){previewState={key,status:"error",message:"Order up to 20 items per parcel. Reduce quantity."};renderCheckout();return;}
+ const serial=++previewSerial;previewState={key,status:"loading"};renderCheckout();
+ const current=()=>serial===previewSerial&&key===cartPreviewKey();
+ try{
+  const response=await checkoutClient.functions.invoke("checkout-shipping",{body:{pin,items:items.map(({product_id,quantity})=>({product_id,quantity}))}});
+  let data=response.data;if(response.error){try{data=await response.error.context?.json()}catch(_){}}
+  if(!current())return;
+  if(!data?.ok){previewState={key,status:"error",message:cartPreviewMessage(data?.code)};return;}
+  const amounts=[data.subtotal,data.shipping,data.total],cents=x=>Math.round(Number(x)*100);
+  if(amounts.some(x=>x===null||x===""||!Number.isFinite(Number(x))||Number(x)<0)||cents(data.subtotal)+cents(data.shipping)!==cents(data.total)||!Number.isFinite(Date.parse(data.expires_at))||Date.parse(data.expires_at)<=Date.now())throw Error("Invalid quote");
+  previewState={key,status:"ready",data:{subtotal:data.subtotal,shipping:data.shipping,total:data.total,expires_at:data.expires_at}};
+ }catch(_){if(current())previewState={key,status:"error",message:cartPreviewMessage()};}
+ finally{if(current())renderCheckout();}
+}
+function scheduleCartQuote(){if(previewTimer!==null){clearTimeout(previewTimer);previewTimer=null;}if(!verifiedCustomer||!previewUser||!validCartPin(cartPin())||!cartPreviewItems().length||previewState)return;const key=cartPreviewKey();previewTimer=setTimeout(()=>{previewTimer=null;if(key===cartPreviewKey())checkCartDelivery();},700);}
+$("cart-pin").addEventListener("input",()=>{invalidateCartPreview();renderCheckout();scheduleCartQuote();});
+$("cart-rate").onclick=checkCartDelivery;
 async function verifyCustomer(){
  if(!checkoutClient)return false;
  try{var result=await checkoutClient.auth.getSession();if(result.error||!result.data.session)return false;var current=await checkoutClient.auth.getUser();return !current.error&&!!current.data.user}catch(_){return false}
 }
 async function refreshCheckout(){
- verifiedCustomer=await verifyCustomer();renderCheckout();
+ verifiedCustomer=await verifyCustomer();renderCheckout();if($("cart").classList.contains("open"))scheduleCartQuote();
 }
 function mapCategory(name){
  const m={"Bags & Accessories":"Bags & Luggage","Beauty":"Beauty & Personal Care"};return (Object.hasOwn(m,name)?m[name]:name)||"Other";
@@ -345,7 +395,7 @@ async function loadLiveCatalog(){
  for(const k of Object.keys(cart)){const p=PRODUCTS.find(function(x){return String(x.id)===k});if(!p)delete cart[k];else {cart[k]=Math.min(cart[k],p.stock,99);if(!cart[k])delete cart[k];}}
  if(directBuy){const selected=PRODUCTS.find(p=>String(p.id)===st.product&&p.stock>0);setBuyNow(selected?selected.id:null);directBuy=false;try{const clean=new URL(location.href);clean.searchParams.delete("buy");history.replaceState(null,"",clean.href)}catch(_){}}
  if(buyNowId&&!PRODUCTS.some(function(p){return String(p.id)===buyNowId&&p.stock>0}))setBuyNow(null);
- list();setCart();if(st.product)$("shop").scrollIntoView({block:"start"});if(buyNowId)$("cart").classList.add("open");
+ list();setCart();if(st.product)$("shop").scrollIntoView({block:"start"});if(buyNowId)$("cart").classList.add("open");scheduleCartQuote();
  }catch(e){catalogLoading=false;catalogError=true;list();renderCheckout();console.warn('Catalog unavailable');}
 }
 function setupCheckout(){
@@ -359,7 +409,7 @@ $("checkout").onclick=async function(){
  verifiedCustomer=await verifyCustomer();checkingCheckout=false;renderCheckout();
  if(selectionMode!==buyNowId||selection.some(function(x){return checkoutQuantity(x.p)!==x.q})||PRODUCTS.some(function(p){return checkoutQuantity(p)>0&&!selection.some(function(x){return x.p.id===p.id})}))return;
  if(!verifiedCustomer&&location.hostname.endsWith(".github.io")){location.href="https://globalmall.globalmallind.workers.dev/account.html?mode=signup";return;}
- var entries=selection.map(function(x){return {id:String(x.p.id),q:Math.min(20,x.q)}});if(selection.some(function(x){return x.q>20})){alert('Orders allow up to 20 units of each item. Reduce quantity and try again.');return;}try{var prior=JSON.parse(sessionStorage.getItem('globalmall-real-order-v1')||'null');var same=prior&&JSON.stringify(prior.entries)===JSON.stringify(entries);sessionStorage.setItem('globalmall-real-order-v1',JSON.stringify({entries:entries,buy:!!buyNowId,keys:same?prior.keys||{}:{}}));}catch(_){alert('Unable to open secure checkout. Please allow session storage.');return;}location.href=verifiedCustomer?'orders.html':'account.html?mode=checkout';return;
+ var entries=selection.map(function(x){return {id:String(x.p.id),q:Math.min(20,x.q)}});if(selection.some(function(x){return x.q>20})){alert('Orders allow up to 20 units of each item. Reduce quantity and try again.');return;}try{var prior=JSON.parse(sessionStorage.getItem('globalmall-real-order-v1')||'null');var same=prior&&JSON.stringify(prior.entries)===JSON.stringify(entries);sessionStorage.setItem('globalmall-real-order-v1',JSON.stringify({entries:entries,buy:!!buyNowId,keys:same?prior.keys||{}:{},pin:validCartPin(cartPin())?cartPin():""}));}catch(_){alert('Unable to open secure checkout. Please allow session storage.');return;}location.href=verifiedCustomer?'orders.html':'account.html?mode=checkout';return;
 };
 window.addEventListener("load",setupCheckout,{once:true});
 document.addEventListener("click",function(e){
@@ -367,8 +417,8 @@ document.addEventListener("click",function(e){
  if(t.dataset.share){var p=PRODUCTS.find(function(x){return String(x.id)===t.dataset.share});if(p)sharePage(p.name,productLink(p.id));return}
  if(t.dataset.cat){st.product=null;st.cat=t.dataset.cat;var topCategory=t.classList.contains("header-cat");if(topCategory||(t.dataset.cat==="All"&&!t.classList.contains("category-card"))){st.q="";$("q").value=""}catUI();list();if(topCategory)$("shop").scrollIntoView({block:"start"})}
  if(t.dataset.sort){st.product=null;st.cat="All";st.sort=t.dataset.sort;$("sort").value=st.sort;catUI();list();$("shop").scrollIntoView()}
- if(t.dataset.buy){var p=PRODUCTS.find(function(p){return String(p.id)===t.dataset.buy});if(p&&p.stock>0){setBuyNow(t.dataset.buy);setCart();$("cart").classList.add("open")}}
- if(t.dataset.add){var p=PRODUCTS.find(function(p){return String(p.id)===t.dataset.add});if(p&&p.stock>0){setBuyNow(null);cart[t.dataset.add]=Math.min((cart[t.dataset.add]||0)+1,Math.min(99,p.stock));setCart();$("cart").classList.add("open")}}
+ if(t.dataset.buy){var p=PRODUCTS.find(function(p){return String(p.id)===t.dataset.buy});if(p&&p.stock>0){setBuyNow(t.dataset.buy);setCart();$("cart").classList.add("open");scheduleCartQuote()}}
+ if(t.dataset.add){var p=PRODUCTS.find(function(p){return String(p.id)===t.dataset.add});if(p&&p.stock>0){setBuyNow(null);cart[t.dataset.add]=Math.min((cart[t.dataset.add]||0)+1,Math.min(99,p.stock));setCart();$("cart").classList.add("open");scheduleCartQuote()}}
  if(t.dataset.m){var k=t.dataset.m;cart[k]--;if(cart[k]<=0)delete cart[k];setCart()}
  if(t.dataset.p){var p=PRODUCTS.find(function(p){return String(p.id)===t.dataset.p});if(p){cart[t.dataset.p]=Math.min((cart[t.dataset.p]||0)+1,Math.min(99,p.stock));setCart()}}
 });
@@ -376,7 +426,7 @@ $("q").oninput=function(){st.product=null;st.q=this.value;list()};
 $("q").addEventListener("keydown",function(e){if(e.key==="Enter"){e.preventDefault();$("shop").scrollIntoView({block:"start"})}});
 $("share-store").onclick=function(){sharePage("GlobalMall – online shopping","/")};
 $("sort").onchange=function(){st.sort=this.value;list()};
-$("open").onclick=function(){setBuyNow(null);setCart();$("cart").classList.add("open")};
+$("open").onclick=function(){setBuyNow(null);setCart();$("cart").classList.add("open");scheduleCartQuote()};
 $("back-cart").onclick=function(){setBuyNow(null);setCart()};
 $("close").onclick=function(){setBuyNow(null);setCart();$("cart").classList.remove("open")};
 // ===== GlobalMall carousel: original retail merchandising copy and illustrations =====
@@ -418,7 +468,7 @@ sl.addEventListener("touchstart",function(e){x0=e.touches[0].clientX},{passive:t
 sl.addEventListener("touchend",function(e){if(x0===null)return;var d=e.changedTouches[0].clientX-x0;if(Math.abs(d)>40){go(si+(d<0?1:-1));play()}x0=null});
 go(0);play();
 
-catUI();list();setCart();if(buyNowId)$("cart").classList.add("open");
+catUI();list();setCart();if(buyNowId)$("cart").classList.add("open");scheduleCartQuote();
 </script>
 <footer class="store-footer" aria-label="GlobalMall information"><div><strong>GlobalMall</strong><span>Operated by Lokesh Ecommerce Services</span></div><nav aria-label="Store policies"><a href="contact.html#contact">Contact &amp; Support</a><a href="contact.html#shipping">Shipping</a><a href="contact.html#returns">Return &amp; Refund</a><a href="contact.html#privacy">Privacy Policy</a><a href="contact.html#terms">Terms &amp; Conditions</a><a href="contact.html#grievance">Grievance</a></nav><small>© 2027 GlobalMall</small></footer>
 </body>
